@@ -182,6 +182,16 @@ export class ProjectDetailState {
     this.renderFailures.update((ids) => new Set(ids).add(layer.id));
   }
 
+  /** A later successful tile clears an earlier imagery failure of that layer. */
+  markRenderRecovered(layerId: string): void {
+    if (!this.renderFailures().has(layerId as EvidenceLayerId)) return;
+    this.renderFailures.update((ids) => {
+      const next = new Set(ids);
+      next.delete(layerId as EvidenceLayerId);
+      return next;
+    });
+  }
+
   private cancelLayerRequests(): void {
     this.layersRequest?.unsubscribe();
     this.toggles.forEach((subscription) => subscription.unsubscribe());

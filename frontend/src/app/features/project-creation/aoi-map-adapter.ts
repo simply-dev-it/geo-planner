@@ -43,6 +43,8 @@ interface Callbacks {
   onDrawFinished?(): void;
   onAttributionsChanged?(attributions: readonly string[]): void;
   onEvidenceTileError?(layerId: string): void;
+  /** A tile of an evidence layer loaded; lets a layer recover from an earlier failure. */
+  onEvidenceTileLoaded?(layerId: string): void;
 }
 
 /** A drawable evidence raster served on the product tile grid. */
@@ -52,7 +54,9 @@ export interface EvidenceOverlay {
   visible: boolean;
 }
 
+/** Bounds untrusted attribution headers per tile source (base map or one overlay). */
 const MAX_ATTRIBUTIONS = 5;
+const BASE_SOURCE = 'base';
 const MAX_ATTRIBUTION_LENGTH = 200;
 
 /** Normalizes untrusted tile attribution header text for plain-text display. */
@@ -184,7 +188,8 @@ export class AoiMapAdapter {
   private readonly areaHandles = handleStyle.clone();
   private readonly tileRequests = new AbortController();
   private readonly tileObjectUrls = new Set<string>();
-  private readonly attributions: string[] = [];
+  /** Distinct attribution texts per tile source; only visible sources are reported. */
+  private readonly attributions = new globalThis.Map<string, string[]>();
   private readonly parcelLayer: VectorLayer;
   private readonly overlays = new globalThis.Map<string, TileLayer<XYZ>>();
   private overlayListeners: EventsKey[] = [];
@@ -203,7 +208,7 @@ export class AoiMapAdapter {
       tileSize: 256,
       wrapX: false,
       maxZoom: 18,
-      tileLoadFunction: (tile, src) => this.loadTile(tile, src),
+      tileLoadFunction: (tile, src) => this.loadTile(tile, src, BASE_SOURCE),
     });
     const handles = this.areaHandles;
     handles.setGeometry((feature) =>
@@ -292,7 +297,7 @@ export class AoiMapAdapter {
   }
 
   /** Loads a tile through fetch so the contract's X-Map-Attribution header stays visible. */
-  private loadTile(tile: Tile, src: string): void {
+  private loadTile(tile: Tile, src: string, sourceKey: string): void {
     const image = (tile as ImageTile).getImage();
     if (!(image instanceof HTMLImageElement)) {
       tile.setState(TileState.ERROR);
@@ -302,7 +307,7 @@ export class AoiMapAdapter {
       .then(() => fetch(src, { signal: this.tileRequests.signal, credentials: 'same-origin' }))
       .then((response) => {
         if (!response.ok) throw new Error(`Tile request failed with HTTP ${response.status}`);
-        this.recordAttribution(response.headers.get('X-Map-Attribution'));
+        this.recordAttribution(sourceKey, response.headers.get('X-Map-Attribution'));
         return response.blob();
       })
       .then((blob) => {
@@ -322,17 +327,20 @@ export class AoiMapAdapter {
       });
   }
 
-  private recordAttribution(value: string | null): void {
+  private recordAttribution(sourceKey: string, value: string | null): void {
     const text = normalizeAttribution(value);
-    if (
-      this.destroyed ||
-      !text ||
-      this.attributions.includes(text) ||
-      this.attributions.length >= MAX_ATTRIBUTIONS
-    )
-      return;
-    this.attributions.push(text);
-    this.callbacks.onAttributionsChanged?.([...this.attributions]);
+    const texts = this.attributions.get(sourceKey) ?? [];
+    if (this.destroyed || !text || texts.includes(text) || texts.length >= MAX_ATTRIBUTIONS) return;
+    this.attributions.set(sourceKey, [...texts, text]);
+    this.reportAttributions();
+  }
+
+  /** Reports distinct attributions of the base map and every visible overlay. */
+  private reportAttributions(): void {
+    const visible = [...this.attributions].filter(
+      ([key]) => key === BASE_SOURCE || this.overlays.get(key)?.getVisible(),
+    );
+    this.callbacks.onAttributionsChanged?.([...new Set(visible.flatMap(([, texts]) => texts))]);
   }
 
   setExtent(bounds: Bounds | null): void {
@@ -416,7 +424,7 @@ export class AoiMapAdapter {
         wrapX: false,
         maxZoom: 18,
         transition: 0,
-        tileLoadFunction: (tile, src) => this.loadTile(tile, src),
+        tileLoadFunction: (tile, src) => this.loadTile(tile, src, overlay.id),
       });
       const layer = new TileLayer({
         source,
@@ -426,6 +434,7 @@ export class AoiMapAdapter {
       });
       this.overlayListeners.push(
         source.on('tileloaderror', () => this.callbacks.onEvidenceTileError?.(overlay.id)),
+        source.on('tileloadend', () => this.callbacks.onEvidenceTileLoaded?.(overlay.id)),
       );
       this.overlays.set(overlay.id, layer);
       this.map.addLayer(layer);
@@ -433,7 +442,10 @@ export class AoiMapAdapter {
   }
 
   setEvidenceVisible(id: string, visible: boolean): void {
-    this.overlays.get(id)?.setVisible(visible);
+    const layer = this.overlays.get(id);
+    if (!layer || layer.getVisible() === visible) return;
+    layer.setVisible(visible);
+    this.reportAttributions();
   }
 
   /**
@@ -462,6 +474,9 @@ export class AoiMapAdapter {
       layer.dispose();
     });
     this.overlays.clear();
+    for (const key of [...this.attributions.keys()])
+      if (key !== BASE_SOURCE) this.attributions.delete(key);
+    if (!this.destroyed) this.reportAttributions();
   }
 
   setProjectFrame(bounds: Bounds): void {

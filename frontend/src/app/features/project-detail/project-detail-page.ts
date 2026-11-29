@@ -225,6 +225,7 @@ export class ProjectDetailPage implements OnInit, OnDestroy {
       onTileError: () => this.mapError.set('Podkład mapy jest niedostępny.'),
       onAttributionsChanged: (texts) => this.attributions.set(texts),
       onEvidenceTileError: (layerId) => this.state.markRenderFailed(layerId),
+      onEvidenceTileLoaded: (layerId) => this.state.markRenderRecovered(layerId),
     });
     this.map.setProjectFrame(project.workingExtent.bounds);
     const parcels: ResolvedParcel[] = project.selectedParcels.flatMap((parcel) =>

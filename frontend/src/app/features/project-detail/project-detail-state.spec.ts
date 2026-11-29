@@ -215,5 +215,12 @@ describe('ProjectDetailState', () => {
       expect(rows.find((row) => row.id === 'egib')?.status).toBe('render_failed');
       expect(rows.find((row) => row.id === 'ouz')?.status).toBe('stale');
     });
+
+    it('clears an imagery failure when a later tile of that layer loads', () => {
+      openWithLayers();
+      state.markRenderFailed('egib');
+      state.markRenderRecovered('egib');
+      expect(state.layerRows().find((row) => row.id === 'egib')?.status).toBe('ready');
+    });
   });
 });

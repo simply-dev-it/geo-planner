@@ -277,6 +277,12 @@ describe('AoiMapAdapter', () => {
     overlays[1].getSource()!.dispatchEvent('tileloaderror');
     expect(onEvidenceTileError).toHaveBeenCalledWith('egib');
     expect(callbacks.onTileError).not.toHaveBeenCalled();
+    const onEvidenceTileLoaded = vi.fn();
+    (
+      callbacks as unknown as { onEvidenceTileLoaded: typeof onEvidenceTileLoaded }
+    ).onEvidenceTileLoaded = onEvidenceTileLoaded;
+    overlays[1].getSource()!.dispatchEvent('tileloadend');
+    expect(onEvidenceTileLoaded).toHaveBeenCalledWith('egib');
 
     adapter.setEvidenceOverlays([{ id: 'egib', tileUrl: template('egib'), visible: true }]);
     expect(tiles()).toHaveLength(2);
@@ -403,6 +409,44 @@ describe('AoiMapAdapter', () => {
     first.image.dispatchEvent(new globalThis.Event('load'));
     expect(revoke).toHaveBeenCalledWith('blob:tile');
     expect(first.tile.setState).not.toHaveBeenCalled();
+  });
+
+  it('keeps attributions per visible source instead of one shared cap', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          new Response(new Blob(['png']), {
+            status: 200,
+            headers: { 'X-Map-Attribution': `Source ${url.split('/')[4]}` },
+          }),
+        ),
+      ),
+    );
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:tile');
+    adapter.setProjectFrame([0, 0, 100, 100]);
+    const ids = ['ortho', 'ouz', 'egib', 'land-classes', 'addresses', 'power'];
+    adapter.setEvidenceOverlays(
+      ids.map((id) => ({ id, tileUrl: `/api/v1/projects/${id}/{z}/{x}/{y}`, visible: true })),
+    );
+    const sources = map
+      .getLayers()
+      .getArray()
+      .filter((layer) => layer instanceof TileLayer)
+      .map((layer) => (layer as TileLayer<XYZ>).getSource()!);
+    const base = fakeTile();
+    sources[0]!.getTileLoadFunction()(base.asTile, '/api/v1/base/tiles/1/0/0');
+    await vi.waitFor(() => expect(base.image.getAttribute('src')).toBe('blob:tile'));
+    for (const [index, id] of ids.entries()) {
+      const tile = fakeTile();
+      sources[index + 1]!.getTileLoadFunction()(tile.asTile, `/api/v1/projects/${id}/1/0/0`);
+      await vi.waitFor(() => expect(tile.image.getAttribute('src')).toBe('blob:tile'));
+    }
+    const last = () => vi.mocked(callbacks.onAttributionsChanged).mock.lastCall![0];
+    expect(last()).toHaveLength(7);
+    adapter.setEvidenceVisible('power', false);
+    expect(last()).not.toContain('Source power');
+    expect(last()).toHaveLength(6);
   });
 
   it('marks failed tile responses as errors without reporting attribution', async () => {
