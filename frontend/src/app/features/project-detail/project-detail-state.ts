@@ -1,10 +1,10 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { EvidenceLayerId, Project, ProjectLayer } from 'geo-planner-api';
-import { LayerRow, SourceItem } from 'ui';
+import { LayerRow } from 'ui';
 import { Subscription } from 'rxjs';
 
 import { PROJECT_API, baseMapTileTemplate } from '../../core/project-api/project-api';
-import { layerRow, projectSourceItems, projectSourceNotes } from './layer-rows';
+import { layerRow, projectSourceLines } from './layer-rows';
 
 export type LayersLoad = 'idle' | 'loading' | 'ready' | 'failed';
 
@@ -56,14 +56,10 @@ export class ProjectDetailState {
     ),
   );
 
-  /** Project-level provenance for the sources bar. */
-  readonly sourceItems = computed<SourceItem[]>(() => {
+  /** Project-level provenance, shown once behind the title's help tip. */
+  readonly projectSource = computed<string[]>(() => {
     const project = this._project();
-    return project ? projectSourceItems(project) : [];
-  });
-  readonly sourceNotes = computed<string[]>(() => {
-    const project = this._project();
-    return project ? projectSourceNotes(project) : [];
+    return project ? projectSourceLines(project) : [];
   });
 
   readonly overlays = computed<EvidenceOverlayView[]>(() => {

@@ -1,5 +1,5 @@
 import { EvidenceLayerId, Project, ProjectLayer } from 'geo-planner-api';
-import { LayerLegend, LayerRow, SourceItem } from 'ui';
+import { LayerLegend, LayerRow } from 'ui';
 
 /** Plain-language meaning of each catalogue layer. */
 const DESCRIPTIONS: Record<EvidenceLayerId, string> = {
@@ -28,11 +28,6 @@ const LEGENDS: Record<EvidenceLayerId, LayerLegend> = {
   sewer: { kind: 'line', color: '#a07050' },
   parcels: { kind: 'outline', color: '#a65b00' },
 };
-
-const HELP = {
-  sourceDate: 'Data stanu danych podana przez dostawcę. Nie jest datą pobrania.',
-  crs: 'Układ współrzędnych. EPSG:2180 to PUWG 1992, współrzędne w metrach.',
-} as const;
 
 /**
  * One compact set of facts per layer: meaning, source and its own limitations. CRS and
@@ -71,20 +66,12 @@ export function layerRow(
   };
 }
 
-/** Project-level provenance; per-layer facts live only in each layer's status tip. */
-export function projectSourceItems(project: Project): SourceItem[] {
+/** Project provenance in a few short lines; layer facts live in each layer's status tip. */
+export function projectSourceLines(project: Project): string[] {
   const p = project.provenance;
   return [
-    { label: 'Dostawca', value: p.provider },
-    { label: 'Data źródła', value: p.sourceDataDate ?? 'nieznana', help: HELP.sourceDate },
-    { label: 'CRS', value: 'EPSG:2180', help: HELP.crs },
-    ...(p.attribution ? [{ label: 'Atrybucja', value: p.attribution }] : []),
-  ];
-}
-
-export function projectSourceNotes(project: Project): string[] {
-  return [
-    ...project.provenance.limitations,
-    'Podgląd poglądowy. Nie potwierdza granic ani stanu prawnego.',
+    `Działki: ${p.provider} · stan danych ${p.sourceDataDate ?? 'nieznany'}.`,
+    'Podgląd poglądowy — nie potwierdza granic ani stanu prawnego.',
+    ...p.limitations,
   ];
 }

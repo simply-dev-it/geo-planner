@@ -13,16 +13,17 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Project, ResolvedParcel } from 'geo-planner-api';
-import { LayerPanel, LayerVisibilityChange, SourcePanel } from 'ui';
+import { HelpTip, LayerPanel, LayerVisibilityChange } from 'ui';
 
 import { parcelCountLabel } from '../project-creation/working-area';
 import { AoiMapAdapter } from '../project-creation/aoi-map-adapter';
+import { shortAttribution } from '../../core/map/attribution';
 import { ProjectDetailState } from './project-detail-state';
 
 @Component({
   selector: 'app-project-detail-page',
   providers: [ProjectDetailState],
-  imports: [RouterLink, LayerPanel, SourcePanel],
+  imports: [RouterLink, LayerPanel, HelpTip],
   template: `
     <section class="saved-map">
       <div
@@ -37,11 +38,12 @@ import { ProjectDetailState } from './project-detail-state';
         <a routerLink="/projects/new" class="text-xs text-emerald-800">← Nowy projekt</a>
         @if (project(); as item) {
           <h1>{{ item.name }}</h1>
-          <span class="text-xs text-stone-500"
+          <span class="flex items-center gap-1.5 text-xs text-stone-500"
             >Wycinek projektu · {{ round(item.workingExtent.widthMetres) }} ×
             {{ round(item.workingExtent.heightMetres) }} m ·
-            {{ parcelCountLabel(item.parcelIds.length) }}</span
-          >
+            {{ parcelCountLabel(item.parcelIds.length) }}
+            <gp-help-tip label="Źródło projektu" [text]="projectSource()" />
+          </span>
         }
         @if (loading()) {
           <p role="status">Otwieranie projektu…</p>
@@ -61,11 +63,18 @@ import { ProjectDetailState } from './project-detail-state';
               (retried)="retryLayers()"
             />
           </div>
-          <div class="card source-card">
-            <gp-source-panel [items]="sourceItems()" [notes]="sourceNotes()" />
-          </div>
           @if (attributions().length) {
-            <p class="map-attribution">Podkład: {{ attributions().join(' · ') }}</p>
+            <p
+              class="map-attribution"
+              [attr.title]="
+                attributions().join(
+                  '
+'
+                )
+              "
+            >
+              © {{ attributionLabel() }}
+            </p>
           }
         </div>
       }
@@ -141,10 +150,6 @@ import { ProjectDetailState } from './project-detail-state';
         flex: 0 1 auto;
         min-height: 132px;
       }
-      .source-card {
-        flex: 0 4 auto;
-        min-height: 42px;
-      }
       @media (max-width: 759px) {
         .title-card {
           right: 12px;
@@ -179,8 +184,9 @@ export class ProjectDetailPage implements OnInit, OnDestroy {
   readonly error = computed(() => this.state.error() ?? this.mapError());
   readonly layerRows = this.state.layerRows;
   readonly layersLoad = this.state.layersLoad;
-  readonly sourceItems = this.state.sourceItems;
-  readonly sourceNotes = this.state.sourceNotes;
+  readonly projectSource = this.state.projectSource;
+  /** Short provider names; the full attribution texts stay in the tooltip. */
+  readonly attributionLabel = computed(() => shortAttribution(this.attributions()));
   private overlaysGeneration = 0;
 
   constructor() {

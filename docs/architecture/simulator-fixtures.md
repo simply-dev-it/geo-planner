@@ -15,19 +15,26 @@ Captured on 2026-11-19: Ciężkowice (gmina Ciężkowice), Bobowa and Gromnik (g
 Gromnik). Seven locality candidates preserve native ambiguity: three Ciężkowice,
 one Bobowa and three Gromnik. Detailed acquisition is scoped to the three nearby
 municipalities. Each has five PRG streets and five EGiB parcels from an approximately 300 × 300 m
-sample window; these are partial samples. Fifteen streets, fifteen parcels and three
-qualified address examples are available. No street/address rows were invented.
+sample window; these are partial samples. An owner-requested supplement
+(2026-11-29) adds Ciężkowice street Wydymaj, which the captured evidence map
+shows, with house numbers 21B and 21C: three targeted requests (KINA WFS by
+street name and SIMC, two exact UUG probes). Sixteen streets, fifteen parcels
+and five qualified address examples are available. No street/address rows were
+invented.
 
 | Locality | Street | House number | SIMC / ULIC |
 | --- | --- | --- | --- |
 | Ciężkowice | Kolejowa | `10` | `0815239` / `08828` |
+| Ciężkowice | Wydymaj | `21B`, `21C` | `0815239` / `28615` |
 | Bobowa | Słoneczna | `1` | `0417728` / `20254` |
 | Gromnik | Witosa | `1` | `0820571` / `24454` |
 
 - Native request URLs, response hashes, exact bytes and normalized examples:
   [public capture manifest](../../backend-simulator/fixtures/public-near-ciezkowice/snapshot.json).
   Adjacent `.response` files are unchanged UUG JSON, PRG GML, EGiB GeoJSON and ULDK text.
-- Downloaded response bodies total **89483 bytes**, below the explicit 2 MiB text budget.
+- Downloaded response bodies total **93523 bytes**, below the explicit 2 MiB text budget.
+  New requests record `fetchedAt`; reused responses keep their original metadata
+  and the top-level `capturedAt` stays the original capture time.
   Raw plus normalized records are about 210 KiB.
 - EGiB field `DATA` is retained (2026-11-18 in this sample); it is not a legal
   effective date. Original UUG/ULDK observation dates can remain unknown.

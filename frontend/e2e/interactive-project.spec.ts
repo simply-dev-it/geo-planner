@@ -120,7 +120,7 @@ test('keyboard-only map entry inserts a parcel-free area, previews it and shows 
   await page.getByRole('button', { name: 'Powiększ obszar', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.map-dimensions')).toContainText('550 × 550 m');
-  await expect(page.locator('.map-attribution')).toContainText(/^\s*Podkład: \S/);
+  await expect(page.locator('.map-attribution')).toHaveText('© dane testowe');
   const next = page.getByRole('button', { name: 'Podgląd obszaru →' });
   await expect(next).toBeEnabled();
   await next.focus();
@@ -395,8 +395,8 @@ test('captured Ciezkowice lookup shows the real base map and parcels, then adds 
   await preview(page, 'Ciężkowice');
   await page.getByRole('button', { name: 'Zapisz projekt', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Mapa zapisanego projektu' })).toBeVisible();
-  await expect(page.locator('.map-attribution')).toContainText('GUGiK BDOT10k/BDOO WMTS');
-  await expect(page.locator('.map-attribution')).toContainText('GUGiK ORTO WMS');
+  await expect(page.locator('.map-attribution')).toHaveText('© GUGiK · plan ogólny gminy');
+  await expect(page.locator('.map-attribution')).toHaveAttribute('title', /GUGiK ORTO WMS/);
   const panel = page.locator('gp-layer-panel');
   for (const id of [
     'ortho',
@@ -492,12 +492,11 @@ test('saved map lists evidence layers with readiness and persists visibility cho
   await page.keyboard.press('Escape');
   await expect(tooltip).toBeHidden();
 
-  const sources = page.locator('gp-source-panel');
-  await sources.getByRole('button', { name: 'Źródło i ograniczenia', exact: true }).click();
-  await expect(sources).toContainText('EPSG:2180');
-  await expect(sources).toContainText('Nie potwierdza granic');
-  // Per-layer facts are not repeated in the project sources bar.
-  await expect(sources).not.toContainText('Synthetic fixture only');
+  await page.getByRole('button', { name: 'Źródło projektu' }).hover();
+  const source = page.getByRole('tooltip').filter({ hasText: 'nie potwierdza granic' });
+  await expect(source).toBeVisible();
+  await expect(source).toContainText('stan danych');
+  await expect(page.locator('gp-source-panel')).toHaveCount(0);
   await page.screenshot({ path: 'test-results/layers-desktop.png', animations: 'disabled' });
 
   await page.reload();
@@ -544,4 +543,25 @@ test('replays real locality ambiguity and qualified street-house lookup from pub
   await expect(page.locator('.search-row')).toContainText('Ciężkowice, Kolejowa 10');
   await page.locator('.search-row').click();
   await expect(page.getByRole('list', { name: 'Wybrane działki' })).toHaveCount(0);
+});
+
+test('finds Wydymaj, the street shown on the captured Ciezkowice map, down to a house number', async ({
+  page,
+}) => {
+  await page.goto('/projects/new');
+  await page.locator('gp-search-panel').waitFor();
+  await submit(page, 'Miejscowość', 'Ciężkowice');
+  await page.locator('.search-row').filter({ hasText: 'tarnowski' }).click();
+  await submit(page, 'Ulica', 'Wydymaj');
+  await expect(page.locator('.search-row')).toHaveCount(1);
+  await page.locator('.search-row').click();
+  await page.getByRole('button', { name: 'Numer budynku', exact: true }).click();
+  const base = page.waitForResponse(
+    (r) => r.headers()['x-simulator-fixture'] === 'captured-bdot10k-basemap-256px-png',
+  );
+  await submit(page, 'Numer budynku', '21B');
+  await expect(page.locator('.search-row')).toContainText('Ciężkowice, Wydymaj 21B');
+  await page.locator('.search-row').click();
+  await base;
+  await page.screenshot({ path: 'test-results/search-wydymaj.png', animations: 'disabled' });
 });

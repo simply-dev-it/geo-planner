@@ -83,11 +83,11 @@ controls do not initialize and no dedicated offline explanation appears.
 ## Replacement Application: Saved Project Layers
 
 Runtime: Angular with the offline fixture simulator. Opening a saved project
-shows two collapsible bars beside the bounded project map: **Warstwy** (open)
-and, below it, **Źródło i ograniczenia** (collapsed). Desktop places them in a
-right column; below 760 px they form a bottom sheet of at most half the map
-height. Each bar scrolls internally; the layer list keeps priority for space.
-Map attribution sits under the bars.
+shows a collapsible **Warstwy** panel beside the bounded project map (desktop:
+right column; below 760 px: a bottom sheet of at most half the map height). The
+list scrolls inside the panel. Map attribution under it is one short line of
+provider names (e.g. "© GUGiK · plan ogólny gminy"); the full attribution texts
+appear on hover. The project creator map uses the same short line.
 
 The panel lists ten evidence layers, top-most first: **Działki projektu**,
 **Kanalizacja**, **Wodociąg**, **Sieć elektroenergetyczna**, **Nazwy ulic i
@@ -111,11 +111,11 @@ top. Users cannot reorder layers or change opacity.
   layer shows, its dataset with source and acquisition dates, and its own
   warnings. Escape, blur, outside tap or scroll closes it. The status, plus the
   nothing-drawn note, is the checkbox's accessible description.
-- **Źródło i ograniczenia** holds only project-level facts, never repeated per
-  layer: provider, source date, CRS (shared by all layers), attribution, the
-  project limitations and the statement that the preview confirms neither
-  boundaries nor legal status. Source date and CRS have **?** help tips. Missing
-  values are shown as missing, never inferred.
+- Project-level provenance appears once, behind a **Źródło projektu** help tip
+  next to the project dimensions in the title card: parcel provider and source
+  date (or "nieznany"), that the preview confirms neither boundaries nor legal
+  status, and the project limitations. Nothing is repeated per layer, and
+  missing values are shown as missing, never inferred.
 - A visibility change is saved for the project before the switch changes; the
   row is disabled while saving. A failed save keeps the previous value and shows
   a per-row error. Reopening the project restores saved choices. There are no

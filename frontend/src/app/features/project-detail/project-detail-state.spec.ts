@@ -137,8 +137,8 @@ describe('ProjectDetailState', () => {
       expect(ortho.legend?.kind).toBe('image');
       expect(ortho.info?.[0]).toContain('Zdjęcie lotnicze');
       expect(ortho.info?.[1]).toContain('stan danych nieznany');
-      expect(state.sourceItems().find((item) => item.label === 'CRS')?.value).toBe('EPSG:2180');
-      expect(state.sourceNotes().at(-1)).toContain('Nie potwierdza granic');
+      expect(state.projectSource()[0]).toBe('Działki: fixture · stan danych nieznany.');
+      expect(state.projectSource()[1]).toContain('nie potwierdza granic');
     });
 
     it('limits zoom to twice the finest drawable raster resolution', () => {
