@@ -27,6 +27,9 @@ This document specifies what to fetch, transform and expose to the frontend.
 | `POST /api/v1/projects/previews` | Validate exact rectangle/subjects, qualify source evidence and compute fingerprint | Read-only review |
 | `POST /api/v1/projects` | Revalidate/fingerprint match, idempotent transactional create | Explicit save and exact unknown-outcome replay |
 | `GET /api/v1/projects/{id}` | Return saved area/subjects/provenance | Open the bounded project cutout |
+| `GET /api/v1/projects/{id}/layers` | Report the fixed evidence catalogue with per-layer readiness, provenance (including artifact `resolution` in m/px, null for vectors) and saved visibility; readiness comes from acquisition results | Saved-map **Warstwy** panel; zoom cap at 2× the finest drawable resolution |
+| `PUT /api/v1/projects/{id}/layers/{layerId}/visibility` | Persist one visibility preference per project (no accounts yet) | Layer switch, applied after confirmation |
+| `GET /api/v1/projects/{id}/layers/{layerId}/tiles/{z}/{x}/{y}` | Serve validated project evidence on the product grid with transparent no-data and attribution; `409` when not drawable | Evidence raster overlays |
 
 The existing preview/create/read shapes and limit rules are in OpenAPI. The
 source integrations below do not replace these task-oriented product operations.

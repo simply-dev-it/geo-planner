@@ -9,9 +9,11 @@ import {
   effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Project, ResolvedParcel } from 'geo-planner-api';
+import { LayerPanel, LayerVisibilityChange, SourcePanel } from 'ui';
 
 import { parcelCountLabel } from '../project-creation/working-area';
 import { AoiMapAdapter } from '../project-creation/aoi-map-adapter';
@@ -20,7 +22,7 @@ import { ProjectDetailState } from './project-detail-state';
 @Component({
   selector: 'app-project-detail-page',
   providers: [ProjectDetailState],
-  imports: [RouterLink],
+  imports: [RouterLink, LayerPanel, SourcePanel],
   template: `
     <section class="saved-map">
       <div
@@ -36,8 +38,8 @@ import { ProjectDetailState } from './project-detail-state';
         @if (project(); as item) {
           <h1>{{ item.name }}</h1>
           <span class="text-xs text-stone-500"
-            >Wycinek projektu · {{ item.workingExtent.widthMetres }} ×
-            {{ item.workingExtent.heightMetres }} m ·
+            >Wycinek projektu · {{ round(item.workingExtent.widthMetres) }} ×
+            {{ round(item.workingExtent.heightMetres) }} m ·
             {{ parcelCountLabel(item.parcelIds.length) }}</span
           >
         }
@@ -48,26 +50,24 @@ import { ProjectDetailState } from './project-detail-state';
           <p role="alert">{{ error() }}</p>
         }
       </div>
-      @if (attributions().length) {
-        <p class="map-attribution">Podkład: {{ attributions().join(' · ') }}</p>
-      }
-      @if (project(); as item) {
-        <details class="source-card">
-          <summary>Źródło i ograniczenia</summary>
-          <div class="pt-2">
-            <p>
-              {{ item.provenance.provider }} · {{ item.provenance.sourceDataDate ?? 'brak daty' }} ·
-              EPSG:2180
-            </p>
-            @if (item.provenance.attribution) {
-              <p>{{ item.provenance.attribution }}</p>
-            }
-            @for (l of item.provenance.limitations; track $index) {
-              <p>{{ l }}</p>
-            }
-            <p>Podgląd poglądowy. Nie potwierdza granic ani stanu prawnego.</p>
+      @if (project()) {
+        <div class="side-stack">
+          <div class="card layer-card">
+            <gp-layer-panel
+              [rows]="layerRows()"
+              [loading]="layersLoad() === 'loading' || layersLoad() === 'idle'"
+              [error]="layersLoad() === 'failed' ? 'Nie udało się wczytać warstw projektu.' : null"
+              (visibilityChanged)="setVisibility($event)"
+              (retried)="retryLayers()"
+            />
           </div>
-        </details>
+          <div class="card source-card">
+            <gp-source-panel [items]="sourceItems()" [notes]="sourceNotes()" />
+          </div>
+          @if (attributions().length) {
+            <p class="map-attribution">Podkład: {{ attributions().join(' · ') }}</p>
+          }
+        </div>
       }
     </section>
   `,
@@ -103,36 +103,62 @@ import { ProjectDetailState } from './project-detail-state';
         font-weight: 650;
         margin: 5px 0;
       }
-      .source-card {
-        position: absolute;
-        bottom: 12px;
-        right: 12px;
-        max-width: min(400px, 90%);
-        max-height: 50%;
-        overflow: auto;
-        border-radius: 6px;
-        background: #fffffff0;
-        padding: 8px 12px;
-        font-size: 11px;
-        color: #50634e;
-      }
       .map-attribution {
-        position: absolute;
-        left: 10px;
-        bottom: 12px;
-        max-width: calc(100% - 200px);
+        margin-top: auto;
+        flex-shrink: 0;
+        align-self: flex-end;
         border-radius: 4px;
+        pointer-events: auto;
         background: #ffffffde;
         padding: 4px 7px;
         font-size: 10px;
         line-height: 1.3;
         color: #50634e;
       }
-      .source-card summary {
-        cursor: pointer;
+      .side-stack {
+        position: absolute;
+        top: 16px;
+        right: 12px;
+        bottom: 12px;
+        width: min(320px, calc(100% - 24px));
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
       }
-      .source-card p {
-        margin-top: 6px;
+      .card {
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #d8e3d6;
+        border-radius: 9px;
+        background: #fffffff5;
+        box-shadow: 0 3px 16px #193f2512;
+        pointer-events: auto;
+      }
+      /* Layers keep priority; the sources bar gives up space first. */
+      .layer-card {
+        flex: 0 1 auto;
+        min-height: 132px;
+      }
+      .source-card {
+        flex: 0 4 auto;
+        min-height: 42px;
+      }
+      @media (max-width: 759px) {
+        .title-card {
+          right: 12px;
+          left: 52px;
+        }
+        .side-stack {
+          top: auto;
+          bottom: 8px;
+          left: 12px;
+          right: 12px;
+          width: auto;
+          max-height: 50%;
+          justify-content: flex-end;
+        }
       }
     `,
   ],
@@ -145,17 +171,50 @@ export class ProjectDetailPage implements OnInit, OnDestroy {
   private map?: AoiMapAdapter;
   private readonly mapError = signal<string | null>(null);
   readonly parcelCountLabel = parcelCountLabel;
+  readonly round = Math.round;
   readonly project = this.state.project;
   readonly loading = this.state.loading;
   readonly rendered = signal(false);
   readonly attributions = signal<readonly string[]>([]);
   readonly error = computed(() => this.state.error() ?? this.mapError());
+  readonly layerRows = this.state.layerRows;
+  readonly layersLoad = this.state.layersLoad;
+  readonly sourceItems = this.state.sourceItems;
+  readonly sourceNotes = this.state.sourceNotes;
+  private overlaysGeneration = 0;
 
   constructor() {
     effect(() => {
       const project = this.state.project();
       if (project && !this.map) this.render(project);
     });
+    effect(() => {
+      const project = this.state.project();
+      const generation = this.state.layersGeneration();
+      const overlays = this.state.overlays();
+      const parcelsVisible = this.state.parcelsVisible();
+      const map = this.map;
+      if (!map || !project) return;
+      if (generation !== this.overlaysGeneration) {
+        this.overlaysGeneration = generation;
+        untracked(() => map.setEvidenceOverlays(overlays));
+      } else {
+        overlays.forEach((overlay) => map.setEvidenceVisible(overlay.id, overlay.visible));
+      }
+      map.setParcelsVisible(parcelsVisible);
+    });
+    effect(() => {
+      const limit = this.state.zoomLimitResolution();
+      if (this.state.project()) this.map?.limitZoomToResolution(limit);
+    });
+  }
+
+  setVisibility(change: LayerVisibilityChange): void {
+    this.state.setVisibility(change.id, change.visible);
+  }
+
+  retryLayers(): void {
+    this.state.loadLayers();
   }
 
   ngOnInit(): void {
@@ -169,6 +228,7 @@ export class ProjectDetailPage implements OnInit, OnDestroy {
       onRenderComplete: () => this.rendered.set(true),
       onTileError: () => this.mapError.set('Podkład mapy jest niedostępny.'),
       onAttributionsChanged: (texts) => this.attributions.set(texts),
+      onEvidenceTileError: (layerId) => this.state.markRenderFailed(layerId),
     });
     this.map.setProjectFrame(project.workingExtent.bounds);
     const parcels: ResolvedParcel[] = project.selectedParcels.flatMap((parcel) =>

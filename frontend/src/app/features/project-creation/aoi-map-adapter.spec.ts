@@ -238,6 +238,55 @@ describe('AoiMapAdapter', () => {
     expect(interaction.getExtent()).toBeNull();
     expect(interaction.getActive()).toBe(false);
   });
+  it('adds clipped evidence overlays between the base map and parcels and toggles them', () => {
+    const bounds: [number, number, number, number] = [500000, 450000, 501000, 451000];
+    adapter.setProjectFrame(bounds);
+    const onEvidenceTileError = vi.fn();
+    (
+      callbacks as unknown as { onEvidenceTileError: typeof onEvidenceTileError }
+    ).onEvidenceTileError = onEvidenceTileError;
+    const template = (id: string) => `/api/v1/projects/p/layers/${id}/tiles/{z}/{x}/{y}`;
+    adapter.setEvidenceOverlays([
+      { id: 'ouz', tileUrl: template('ouz'), visible: false },
+      { id: 'egib', tileUrl: template('egib'), visible: true },
+    ]);
+    const tiles = () =>
+      map
+        .getLayers()
+        .getArray()
+        .filter((layer) => layer instanceof TileLayer) as TileLayer<XYZ>[];
+    const overlays = tiles().slice(1);
+    expect(overlays).toHaveLength(2);
+    expect(overlays.map((layer) => layer.getVisible())).toEqual([false, true]);
+    expect(overlays.every((layer) => (layer.getExtent() ?? []).join() === bounds.join())).toBe(
+      true,
+    );
+    const parcels = map
+      .getLayers()
+      .getArray()
+      .find((layer) => layer instanceof VectorLayer && layer.getZIndex() === 2)!;
+    expect(overlays[0].getZIndex()!).toBeLessThan(overlays[1].getZIndex()!);
+    expect(overlays[1].getZIndex()!).toBeLessThan(0.5);
+    expect(overlays[0].getZIndex()!).toBeGreaterThan(0);
+
+    adapter.setEvidenceVisible('ouz', true);
+    adapter.setParcelsVisible(false);
+    expect(overlays[0].getVisible()).toBe(true);
+    expect(parcels.getVisible()).toBe(false);
+
+    overlays[1].getSource()!.dispatchEvent('tileloaderror');
+    expect(onEvidenceTileError).toHaveBeenCalledWith('egib');
+    expect(callbacks.onTileError).not.toHaveBeenCalled();
+
+    adapter.setEvidenceOverlays([{ id: 'egib', tileUrl: template('egib'), visible: true }]);
+    expect(tiles()).toHaveLength(2);
+    expect(() =>
+      adapter.setEvidenceOverlays([
+        { id: 'x', tileUrl: 'https://evil/{z}/{x}/{y}', visible: true },
+      ]),
+    ).toThrow();
+  });
+
   it('draws and resizes rectangles, restoring zero-area edits without notifying', () => {
     const mapInternals = map as unknown as {
       getCoordinateFromPixelInternal(pixel: number[]): number[];

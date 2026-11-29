@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Geo Planner Interactive Project API (Proposal)
-  version: 0.4.0
+  version: 0.5.0
   description: |
     PROVISIONAL CONTRACT: the interactive PROJECT-001 design is derived from owner
     decisions and official public-service documentation, then exercised with
@@ -23,6 +23,8 @@ tags:
     description: Typed, disambiguated location and parcel search.
   - name: Projects
     description: Interactive area preview, creation, and reopening.
+  - name: Layers
+    description: Project evidence layer readiness, provenance, visibility and tiles (LAYER-001).
 paths:
   /map/layers/{layerId}/tiles/{z}/{x}/{y}:
     get:
@@ -461,8 +463,126 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /projects/{projectId}/layers:
+    get:
+      tags: [Layers]
+      operationId: listProjectLayers
+      summary: List the project's evidence layers with readiness, provenance and visibility.
+      description: |
+        Returns the fixed server-owned catalogue in bottom-to-top render order.
+        Readiness describes the current state of each layer's evidence; it is
+        reported by this operation and produced by acquisition (ACQUIRE-001).
+        Only `ready` and `stale` layers have drawable content. The simulator
+        reports honest fixture coverage and never contacts providers.
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+        - $ref: "#/components/parameters/CorrelationId"
+      responses:
+        "200":
+          description: Evidence layers for the project.
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectLayers"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /projects/{projectId}/layers/{layerId}/visibility:
+    put:
+      tags: [Layers]
+      operationId: setProjectLayerVisibility
+      summary: Persist the visibility preference of one project evidence layer.
+      description: |
+        Idempotent preference write. Visibility is stored per project until
+        product accounts exist; it does not change readiness or evidence.
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+        - $ref: "#/components/parameters/LayerId"
+        - $ref: "#/components/parameters/CorrelationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LayerVisibilityRequest"
+      responses:
+        "200":
+          description: The updated layer.
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectLayer"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /projects/{projectId}/layers/{layerId}/tiles/{z}/{x}/{y}:
+    get:
+      tags: [Layers]
+      operationId: getProjectLayerTile
+      summary: Retrieve one product-grid tile of a drawable project evidence layer.
+      description: |
+        Same product tile grid as `getMapTile`. Tiles are delivered from the
+        project's validated evidence, not by forwarding provider URLs. Pixels
+        outside the layer's coverage are transparent. The exact artifact/tile
+        delivery surface remains an ACQUIRE-001 decision.
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+        - $ref: "#/components/parameters/LayerId"
+        - name: z
+          in: path
+          required: true
+          schema: {type: integer, minimum: 0, maximum: 18}
+        - name: x
+          in: path
+          required: true
+          schema: {type: integer, minimum: 0}
+        - name: y
+          in: path
+          required: true
+          schema: {type: integer, minimum: 0}
+      responses:
+        "200":
+          description: A transparent-background tile with source attribution.
+          headers:
+            X-Map-Attribution:
+              description: Provider-required visible attribution text.
+              schema:
+                type: string
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/LayerNotDrawable"
+
 components:
   parameters:
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    LayerId:
+      name: layerId
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/EvidenceLayerId"
     CorrelationId:
       name: X-Correlation-Id
       in: header
@@ -491,6 +611,12 @@ components:
         type: string
         format: uri-reference
   responses:
+    LayerNotDrawable:
+      description: The layer has no drawable evidence in its current readiness state.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
     BadRequest:
       description: Invalid input, CRS, geometry, or request shape.
       content:
@@ -540,6 +666,123 @@ components:
           schema:
             $ref: "#/components/schemas/Problem"
   schemas:
+    EvidenceLayerId:
+      type: string
+      enum:
+        - ortho
+        - planning-zones
+        - ouz
+        - egib
+        - land-classes
+        - addresses
+        - power
+        - water
+        - sewer
+        - parcels
+    LayerReadiness:
+      type: string
+      description: |
+        `ready`: validated evidence is drawable. `stale`: drawable, but no longer
+        matches the current area/source/CRS. `pending`: evidence is being prepared.
+        `no_coverage`: the source has no data for the area. `failed`: the last
+        attempt failed and no usable evidence exists. `unavailable`: the source or
+        its acquisition is not available for this project.
+      enum: [ready, stale, pending, no_coverage, failed, unavailable]
+    ProjectLayers:
+      type: object
+      additionalProperties: false
+      required: [projectId, layers]
+      properties:
+        projectId:
+          type: string
+          format: uuid
+        layers:
+          type: array
+          minItems: 1
+          maxItems: 32
+          description: Unique layer IDs in fixed bottom-to-top render order.
+          items:
+            $ref: "#/components/schemas/ProjectLayer"
+    ProjectLayer:
+      type: object
+      additionalProperties: false
+      required: [id, label, kind, visible, defaultVisible, readiness, statusDetail, provenance, warnings]
+      properties:
+        id:
+          $ref: "#/components/schemas/EvidenceLayerId"
+        label:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Polish display label.
+        kind:
+          type: string
+          enum: [raster, project-parcels]
+          description: "`raster`: draw project-scoped tiles. `project-parcels`: draw the project's selected parcel geometries."
+        visible:
+          type: boolean
+        defaultVisible:
+          type: boolean
+        readiness:
+          $ref: "#/components/schemas/LayerReadiness"
+        statusDetail:
+          type: [string, "null"]
+          maxLength: 300
+          description: Polish explanation of a non-ready state.
+        provenance:
+          $ref: "#/components/schemas/LayerProvenance"
+        warnings:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 300
+    LayerProvenance:
+      type: object
+      additionalProperties: false
+      required: [provider, dataset, sourceDataDate, acquiredAt, crs, extent, attribution, resolution]
+      properties:
+        provider:
+          type: string
+          maxLength: 120
+        dataset:
+          type: string
+          maxLength: 200
+          description: Dataset and upstream layer names.
+        sourceDataDate:
+          type: [string, "null"]
+          format: date
+        acquiredAt:
+          type: [string, "null"]
+          format: date-time
+        crs:
+          type: string
+          const: EPSG:2180
+        extent:
+          type: ["array", "null"]
+          minItems: 4
+          maxItems: 4
+          items:
+            type: number
+          description: Covered extent as minEasting, minNorthing, maxEasting, maxNorthing.
+        attribution:
+          type: [string, "null"]
+          maxLength: 300
+        resolution:
+          type: ["number", "null"]
+          exclusiveMinimum: 0
+          maximum: 100
+          description: |
+            Ground sample distance of the layer artifact in metres per pixel (ACQUIRE-001
+            acquisition resolution). Null for vector layers or when no artifact exists.
+            Clients may limit zoom so raster labels are not magnified far beyond it.
+    LayerVisibilityRequest:
+      type: object
+      additionalProperties: false
+      required: [visible]
+      properties:
+        visible:
+          type: boolean
     SearchFilters:
       type: object
       additionalProperties: false

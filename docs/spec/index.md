@@ -14,6 +14,7 @@ accepted requirements are not proof of delivered functionality.
 | Retained Python/HTML application | Draw, inspect, remove, persist, and export private sketches | [Sketches](sketches.md) |
 | Angular replacement | Open the project workspace and see an unexpected-error alert | Replacement entry below |
 | Angular with fixture simulator | Locate sampled public or fictional places and parcels, select an area, preview, create and reopen an in-memory project | [Project and evidence preparation](project-and-evidence.md#replacement-application-simulator-slice) |
+| Angular with fixture simulator | See evidence-layer readiness and provenance on a saved project and persist layer visibility | [Saved project layers](map-and-layers.md#replacement-application-saved-project-layers) |
 
 These are functional responsibilities, not separate domains, services, or
 necessarily separate screens. The legacy views share one map workspace.
@@ -26,7 +27,8 @@ shows a Polish alert. The map stays visible during search, area editing and
 preview/save. See [project preparation](project-and-evidence.md#replacement-application-simulator-slice)
 for current behavior and fixture limitations.
 
-The replacement map and project workflow use an offline contract simulator. Acquisition,
+The replacement map, project workflow and saved-project layer controls use an
+offline contract simulator. Acquisition,
 sketch workflows, spatial analysis, live geographic providers and durable
 backend project storage are not delivered. The backend's test greetings and the
 simulator's health response are development facilities, not business features.

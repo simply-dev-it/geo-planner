@@ -374,12 +374,12 @@ test('unknown committed save replays the exact key and payload after reload', as
   await expect(page).toHaveURL(new RegExp(`/projects/${id}$`));
 });
 
-test('archived Ciezkowice lookup shows real orthophoto and parcels, then adds only in selection', async ({
+test('captured Ciezkowice lookup shows the real base map and parcels, then adds only in selection', async ({
   page,
 }) => {
   await page.goto('/projects/new');
   const raster = page.waitForResponse(
-    (r) => r.headers()['x-simulator-fixture'] === 'archived-ciezkowice-orthophoto-256px-png',
+    (r) => r.headers()['x-simulator-fixture'] === 'captured-bdot10k-basemap-256px-png',
   );
   await locateParcel(page, '121601_4.0001.1092/2');
   await raster;
@@ -395,7 +395,138 @@ test('archived Ciezkowice lookup shows real orthophoto and parcels, then adds on
   await preview(page, 'Ciężkowice');
   await page.getByRole('button', { name: 'Zapisz projekt', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Mapa zapisanego projektu' })).toBeVisible();
-  await expect(page.locator('.map-attribution')).toContainText('Archived GUGiK ORTO snapshot');
+  await expect(page.locator('.map-attribution')).toContainText('GUGiK BDOT10k/BDOO WMTS');
+  await expect(page.locator('.map-attribution')).toContainText('GUGiK ORTO WMS');
+  const panel = page.locator('gp-layer-panel');
+  for (const id of [
+    'ortho',
+    'planning-zones',
+    'ouz',
+    'egib',
+    'land-classes',
+    'addresses',
+    'power',
+  ]) {
+    await expect(panel.locator(`[data-layer-id="${id}"]`)).toHaveAttribute(
+      'data-layer-status',
+      'ready',
+    );
+  }
+  const capturedTile = (id: string) =>
+    page.waitForResponse(
+      (r) =>
+        new URL(r.url()).pathname.includes(`/layers/${id}/tiles/`) &&
+        r.headers()['x-simulator-fixture'] === 'captured-ciezkowice-layer-256px-png',
+    );
+  const ouzTile = capturedTile('ouz');
+  const powerTile = capturedTile('power');
+  await panel.getByRole('checkbox', { name: 'OUZ' }).click();
+  await panel.getByRole('checkbox', { name: 'Sieć elektroenergetyczna' }).click();
+  await Promise.all([ouzTile, powerTile]);
+  await expect(panel.getByRole('checkbox', { name: 'OUZ' })).toBeChecked();
+
+  // The base map holds no imagery, so switching the orthophoto off visibly changes the map.
+  const map = page.getByRole('region', { name: 'Mapa zapisanego projektu' });
+  await page.waitForLoadState('networkidle');
+  const withOrtho = await map.screenshot({ animations: 'disabled' });
+  await panel.getByRole('checkbox', { name: 'Ortofotomapa' }).click();
+  await expect(panel.getByRole('checkbox', { name: 'Ortofotomapa' })).not.toBeChecked();
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({
+    path: 'test-results/layers-ciezkowice-no-ortho.png',
+    animations: 'disabled',
+  });
+  expect(Buffer.compare(withOrtho, await map.screenshot({ animations: 'disabled' }))).not.toBe(0);
+  await panel.getByRole('checkbox', { name: 'Ortofotomapa' }).click();
+  await expect(panel.getByRole('checkbox', { name: 'Ortofotomapa' })).toBeChecked();
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path: 'test-results/layers-ciezkowice.png', animations: 'disabled' });
+});
+
+test('saved map lists evidence layers with readiness and persists visibility choices', async ({
+  page,
+}) => {
+  await page.goto('/projects/new');
+  await chooseParcel(page);
+  await page.getByRole('button', { name: 'Dopasuj do działek', exact: true }).click();
+  await preview(page, 'Projekt warstw');
+  await page.getByRole('button', { name: 'Zapisz projekt', exact: true }).click();
+  const panel = page.locator('gp-layer-panel');
+  const row = (id: string) => panel.locator(`[data-layer-id="${id}"]`);
+  await expect(row('parcels')).toBeVisible();
+  await expect(panel.locator('li')).toHaveCount(10);
+  const expected = {
+    parcels: ['ready', true],
+    egib: ['ready', true],
+    'planning-zones': ['failed', true],
+    ortho: ['no_coverage', true],
+    ouz: ['stale', false],
+    'land-classes': ['no_coverage', false],
+    addresses: ['pending', false],
+    power: ['unavailable', false],
+  } as const;
+  for (const [id, [status, visible]] of Object.entries(expected)) {
+    await expect(row(id)).toHaveAttribute('data-layer-status', status);
+    const toggle = row(id).getByRole('checkbox');
+    await (visible ? expect(toggle).toBeChecked() : expect(toggle).not.toBeChecked());
+  }
+  await expect(row('planning-zones').locator('#gp-layer-status-planning-zones')).toHaveText(
+    /Błąd źródła\. Włączona, ale nic nie jest rysowane\./,
+  );
+
+  const ouzTile = page.waitForResponse(
+    (r) => /\/layers\/ouz\/tiles\//.test(new URL(r.url()).pathname) && r.status() === 200,
+  );
+  await row('ouz').getByRole('checkbox', { name: 'OUZ' }).press('Space');
+  await expect(row('ouz').getByRole('checkbox')).toBeChecked();
+  await ouzTile;
+  await row('egib').getByRole('checkbox').click();
+  await expect(row('egib').getByRole('checkbox')).not.toBeChecked();
+  const ouzStatus = row('ouz').getByRole('button', { name: 'OUZ: Nieaktualna' });
+  await ouzStatus.click();
+  const tooltip = page.getByRole('tooltip').filter({ hasText: 'Obszar uzupełnienia zabudowy' });
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toContainText('wymagają odświeżenia');
+  await expect(tooltip).toContainText('stan danych 2025-06-01');
+  await page.screenshot({ path: 'test-results/layers-help.png', animations: 'disabled' });
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toBeHidden();
+
+  const sources = page.locator('gp-source-panel');
+  await sources.getByRole('button', { name: 'Źródło i ograniczenia', exact: true }).click();
+  await expect(sources).toContainText('EPSG:2180');
+  await expect(sources).toContainText('Nie potwierdza granic');
+  // Per-layer facts are not repeated in the project sources bar.
+  await expect(sources).not.toContainText('Synthetic fixture only');
+  await page.screenshot({ path: 'test-results/layers-desktop.png', animations: 'disabled' });
+
+  await page.reload();
+  await expect(row('ouz').getByRole('checkbox')).toBeChecked();
+  await expect(row('egib').getByRole('checkbox')).not.toBeChecked();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(panel).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Projekt warstw' })).toBeVisible();
+  await page.screenshot({ path: 'test-results/layers-mobile.png', animations: 'disabled' });
+});
+
+test('a failing layer list keeps the saved map usable and can be retried', async ({ page }) => {
+  await page.goto('/projects/new');
+  await chooseParcel(page);
+  await page.getByRole('button', { name: 'Dopasuj do działek', exact: true }).click();
+  await preview(page, 'Projekt bez warstw');
+  let failures = 1;
+  await page.route('**/api/v1/projects/*/layers', (route) =>
+    failures-- > 0
+      ? route.fulfill({ status: 503, contentType: 'application/problem+json', body: '{}' })
+      : route.fallback(),
+  );
+  await page.getByRole('button', { name: 'Zapisz projekt', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Projekt bez warstw' })).toBeVisible();
+  const alert = page.locator('gp-layer-panel').getByRole('alert');
+  await expect(alert).toContainText('Nie udało się wczytać warstw projektu.');
+  await alert.getByRole('button', { name: 'Spróbuj ponownie' }).click();
+  await expect(page.locator('gp-layer-panel li')).toHaveCount(10);
 });
 
 test('replays real locality ambiguity and qualified street-house lookup from public captures', async ({

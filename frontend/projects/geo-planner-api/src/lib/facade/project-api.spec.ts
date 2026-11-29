@@ -335,4 +335,78 @@ describe('ProjectApi', () => {
       await expect(invalid).rejects.toMatchObject({ kind: 'invalid_response' });
     }
   });
+
+  describe('evidence layers', () => {
+    const layer = {
+      id: 'egib',
+      label: 'Budynki i numery EGiB',
+      kind: 'raster',
+      visible: true,
+      defaultVisible: true,
+      readiness: 'ready',
+      statusDetail: null,
+      provenance: {
+        provider: 'SYNTHETIC_FIXTURE',
+        dataset: 'KIEG · budynki',
+        sourceDataDate: '2026-01-01',
+        acquiredAt: '2026-01-01T00:00:00Z',
+        crs: 'EPSG:2180',
+        extent: [100, 200, 200, 300],
+        attribution: 'Synthetic',
+        resolution: 0.25,
+      },
+      warnings: ['Raster poglądowy'],
+    };
+    const body = { projectId: project.id, layers: [layer] };
+
+    it('lists layers, persists visibility and builds a tile template from IDs only', async () => {
+      const list = firstValueFrom(api.layers(project.id, { correlationId: 'layers' }));
+      const req = http.expectOne(`/api/v1/projects/${project.id}/layers`);
+      expect(req.request.headers.get('X-Correlation-Id')).toBe('layers');
+      req.flush(body, { headers: json });
+      expect((await list).data.layers[0].provenance.extent).toEqual([100, 200, 200, 300]);
+
+      const toggle = firstValueFrom(api.setLayerVisibility(project.id, 'egib', false));
+      const put = http.expectOne(`/api/v1/projects/${project.id}/layers/egib/visibility`);
+      expect(put.request.method).toBe('PUT');
+      expect(put.request.body).toEqual({ visible: false });
+      put.flush({ ...layer, visible: false }, { headers: json });
+      expect((await toggle).data.visible).toBe(false);
+
+      expect(api.projectLayerTileTemplate(project.id, 'ortho')).toBe(
+        `/api/v1/projects/${project.id}/layers/ortho/tiles/{z}/{x}/{y}`,
+      );
+      expect(() => api.projectLayerTileTemplate('../x', 'ortho')).toThrow();
+      expect(() => api.layers('nope')).toThrow();
+      expect(() =>
+        api.setLayerVisibility(project.id, '../ortho' as unknown as 'ortho', true),
+      ).toThrow();
+    });
+
+    it('rejects unknown variants, duplicates, foreign projects and mismatched toggles', async () => {
+      const invalid = [
+        { ...body, projectId: '00000000-0000-4000-8000-000000000002' },
+        { ...body, layers: [] },
+        { ...body, layers: [layer, layer] },
+        { ...body, layers: [{ ...layer, readiness: 'maybe' }] },
+        { ...body, layers: [{ ...layer, id: 'osm' }] },
+        { ...body, layers: [{ ...layer, visible: 'yes' }] },
+        { ...body, layers: [{ ...layer, provenance: { ...layer.provenance, crs: 'EPSG:4326' } }] },
+        {
+          ...body,
+          layers: [{ ...layer, provenance: { ...layer.provenance, extent: [3, 0, 1, 0] } }],
+        },
+      ];
+      for (const response of invalid) {
+        const pending = firstValueFrom(api.layers(project.id));
+        http.expectOne(`/api/v1/projects/${project.id}/layers`).flush(response, { headers: json });
+        await expect(pending).rejects.toMatchObject({ kind: 'invalid_response' });
+      }
+      const toggle = firstValueFrom(api.setLayerVisibility(project.id, 'egib', false));
+      http
+        .expectOne(`/api/v1/projects/${project.id}/layers/egib/visibility`)
+        .flush({ ...layer, visible: true }, { headers: json });
+      await expect(toggle).rejects.toMatchObject({ kind: 'invalid_response' });
+    });
+  });
 });

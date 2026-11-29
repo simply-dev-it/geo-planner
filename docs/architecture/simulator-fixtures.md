@@ -39,32 +39,71 @@ qualified address examples are available. No street/address rows were invented.
 
 ## Archived Ciężkowice Fragment
 
-The owner-authorized import reads only public parcel responses and the existing
-orthophoto from the retained legacy snapshot. It includes thirteen real parcels,
-including `121601_4.0001.1092/2`, with actual Polygon/MultiPolygon rings and holes.
-Source EPSG:2178 geometry/imagery is normalized to EPSG:2180. The 480 × 520 m
-source crop becomes a 988 × 1065 RGBA grid at 0.5 m. Its compressed raster is
-about 2.22 MiB. Import date is not the source observation date; the latter is
-unknown. Metadata and source checksums live in
-[the imported manifest](../../backend-simulator/fixtures/ciezkowice/snapshot.json).
-No owner classifications, analytical percentages or private overlays are imported.
+The owner-authorized import reads only public parcel responses from the retained
+legacy snapshot. It includes thirteen real parcels, including
+`121601_4.0001.1092/2`, with actual Polygon/MultiPolygon rings and holes. Source
+EPSG:2178 geometry is normalized to EPSG:2180; the manifest keeps the 480 × 520 m
+legacy crop bounds used to recognise the neighbourhood. Import date is not the
+source observation date; the latter is unknown. Metadata and source checksums live
+in [the imported manifest](../../backend-simulator/fixtures/ciezkowice/snapshot.json).
+The legacy orthophoto raster it once produced is superseded by the capture below and
+is no longer checked in. No owner classifications, analytical percentages or private
+overlays are imported.
 
 The archive is south of the official UUG town point. Locate its full parcel ID
-above to see the orthophoto; do not misrepresent the crop centre as the town's
-native search point. Outside imagery coverage, captured PRG lines and neutral
-background are shown in real-data neighbourhoods. They are not a complete
-cartographic base. Coverage is explicitly partial, including at parcel holes.
+above; do not misrepresent the crop centre as the town's native search point.
 
-All fixture artifacts total about **2.44 MiB**; this is a small development snapshot,
+## Captured Ciężkowice Evidence (2026-11-29)
+
+An owner-authorized one-off capture fetched public GUGiK data around the archived
+parcels in the form ACQUIRE-001 expects the backend to produce: one bounded
+EPSG:2180 WMS 1.3.0 GetMap per layer over a 512 × 512 m extent centred on the
+parcels (no reprojection, BBOX in northing/easting order).
+
+| Layer | Service and layers | Resolution |
+| --- | --- | --- |
+| `ortho` | ORTO StandardResolution · `Raster` | 0.5 m/px (1024²) |
+| `egib` | KIEG · `budynki,numery_dzialek` | 0.25 m/px (2048²) |
+| `land-classes` | KIEG · `uzytki,kontury` | 0.25 m/px |
+| `addresses` | KINA · `A08_Ulice,A07_Punkty_adresowe` | 0.25 m/px |
+| `power`, `water`, `sewer` | KIUT · `przewod_*` | 0.25 m/px |
+| base map | BDOT10k/BDOO WMTS, matrix `EPSG:2180:11`, 4 × 4 tiles | 0.529 m/px (≈1.08 km) |
+
+Plan zones and OUZ are rendered at 0.25 m/px from the published 2026-06-17
+general plan GML (the configured APP document retained in `mapa/sources`) with
+the legacy palette; designations are listed in the dataset, not drawn. The
+[capture manifest](../../backend-simulator/fixtures/ciezkowice-capture/capture.json)
+keeps each stored response's URL, fetch time, HTTP status, MIME type, SHA-256
+and size; failed attempts recorded from now on are kept as history. Raw PNG
+response bytes are stored unchanged; the simulator verifies checksums and
+decodes them. In total 26 requests were sent: two GetCapabilities (WMTS, KINA),
+one KINA GetMap rejected with `LayerNotDefined` for the legacy layer names, and
+23 stored responses (about 3 MB); artifacts total about 2.9 MiB.
+
+The simulator base map in real-data neighbourhoods is the captured BDOT10k
+topographic base inside its area and sparse PRG lines on a neutral background
+elsewhere; it never contains imagery, so the orthophoto is only a project layer.
+Project layers report provider (`GUGIK_*_WMS`, `APP_PLAN_GML`), dataset, real
+fetch time as `acquiredAt`, resolution and extent; GetMap gives no source data
+date, so it stays unknown except for the plan date. Projects reaching beyond the
+capture get a partial-coverage warning; projects outside it get `no_coverage`.
+
+All fixture artifacts total about **3.2 MiB**; this is a small development snapshot,
 not a reference registry or production ingestion pipeline.
 
 Tile responses identify their fixture source through `X-Simulator-Fixture`:
 
 | Marker | Content |
 | --- | --- |
-| `archived-ciezkowice-orthophoto-256px-png` | Archived public orthophoto pixels, source date unknown |
+| `captured-bdot10k-basemap-256px-png` | Captured BDOT10k topographic base map |
 | `captured-public-vectors-256px-png` | Sparse captured PRG street vectors on a neutral background |
 | `schematic-map-256px-png` | Generated fictional map for workflow and fault tests |
+| `captured-ciezkowice-layer-256px-png` | Captured project layer, transparent outside the capture extent |
+| `synthetic-outline-overlay-256px-png` | Fictional EGiB/OUZ outline grids for layer-state tests |
+
+Fictional areas return fixed synthetic layer states — EGiB ready, OUZ stale,
+planning failed, addresses pending, ortho and land classes without coverage,
+utilities unavailable. Visibility preferences are process-local.
 
 ## Fictional Fault And Workflow Cases
 
@@ -109,7 +148,16 @@ mise exec -- node backend-simulator/scripts/import-ciezkowice-snapshot.mjs
 ```
 
 This optional importer uses pinned frontend proj4/OpenLayers tooling and macOS
-`sips` for import-time JPEG decoding. Simulator runtime/build/tests consume the
+`sips` for import-time JPEG decoding; its orthophoto raster output is not checked
+in. The Ciężkowice evidence capture reuses stored responses and only repeats
+network requests for missing files, so it needs separate owner authorization
+only when the extent, layers or resolution change:
+
+```bash
+mise exec -- node backend-simulator/scripts/capture-ciezkowice-layers.mjs
+```
+
+Simulator runtime/build/tests consume the
 checked-in data and need neither `sips` nor those frontend packages. Do not format
 or hand-edit generated manifests/response bytes. Geometry tests preserve holes;
 byte hashes catch accidental changes to native captures. After simulator code or

@@ -13,11 +13,14 @@ import {
   resolveSyntheticParcelByPoint,
   searchSyntheticLocations,
   searchCursorSignature,
+  type InteractiveProject,
   type InteractiveSimulatorState,
   type WorkingExtentInput,
 } from './interactive-scenarios.js';
 import { fixtureCatalog, FIXTURE_REGIONS } from './parcel-fixtures.js';
+import { BASE_ATTRIBUTION } from './capture-data.js';
 import { createFixtureTile } from './snapshot-map.js';
+import { isEvidenceLayerId, projectLayerTile, projectLayers } from './project-layers.js';
 
 interface InteractiveApiResponse {
   readonly body: Readonly<Record<string, unknown>>;
@@ -47,6 +50,10 @@ const FINGERPRINT_PATTERN = /^v1:sha256:[a-f0-9]{64}$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const TILE_PATH_PATTERN = /^\/api\/v1\/map\/layers\/([^/]+)\/tiles\/(-?\d+)\/(-?\d+)\/(-?\d+)$/;
 const PROJECT_PATH_PATTERN = /^\/api\/v1\/projects\/([^/]+)$/;
+const PROJECT_LAYERS_PATTERN = /^\/api\/v1\/projects\/([^/]+)\/layers$/;
+const LAYER_VISIBILITY_PATTERN = /^\/api\/v1\/projects\/([^/]+)\/layers\/([^/]+)\/visibility$/;
+const LAYER_TILE_PATTERN =
+  /^\/api\/v1\/projects\/([^/]+)\/layers\/([^/]+)\/tiles\/(-?\d+)\/(-?\d+)\/(-?\d+)$/;
 
 function response(
   body: Readonly<Record<string, unknown>>,
@@ -490,11 +497,12 @@ function handleTile(pathname: string, correlationId: string): InteractiveApiResp
     rawBody: tile.body,
     headers: {
       'cache-control': 'public, max-age=60',
-      'x-map-attribution': tile.marker.startsWith('archived-')
-        ? 'Archived GUGiK ORTO snapshot; source date unknown; indicative only.'
-        : tile.marker === 'captured-public-vectors-256px-png'
-          ? 'Captured GUGiK PRG street vectors; frozen partial snapshot; indicative only.'
-          : 'Synthetic fixture only; no external map source.',
+      'x-map-attribution':
+        tile.marker === 'captured-bdot10k-basemap-256px-png'
+          ? BASE_ATTRIBUTION
+          : tile.marker === 'captured-public-vectors-256px-png'
+            ? 'Captured GUGiK PRG street vectors; frozen partial snapshot; indicative only.'
+            : 'Synthetic fixture only; no external map source.',
       'x-simulator-fixture': tile.marker,
     },
   });
@@ -750,6 +758,137 @@ function handleReadProject(
   return response(project as unknown as Readonly<Record<string, unknown>>, correlationId, 200);
 }
 
+type ProjectLookup =
+  { readonly project: InteractiveProject } | { readonly error: InteractiveApiResponse };
+
+function lookupProject(
+  projectId: string,
+  correlationId: string,
+  state: InteractiveSimulatorState,
+): ProjectLookup {
+  if (!UUID_PATTERN.test(projectId)) {
+    return {
+      error: problem(
+        correlationId,
+        400,
+        'INVALID_REQUEST',
+        'Invalid project identifier',
+        'projectId must be a UUID.',
+      ),
+    };
+  }
+  const project = state.projects.get(projectId);
+  return project
+    ? { project }
+    : {
+        error: problem(
+          correlationId,
+          404,
+          'NOT_FOUND',
+          'Project not found',
+          'No synthetic interactive project exists for this identifier.',
+        ),
+      };
+}
+
+function unknownLayer(correlationId: string): InteractiveApiResponse {
+  return problem(
+    correlationId,
+    404,
+    'LAYER_NOT_FOUND',
+    'Layer not found',
+    'The layer is not part of the project evidence catalogue.',
+  );
+}
+
+function handleProjectLayers(
+  method: string | undefined,
+  pathname: string,
+  bodyText: string | undefined,
+  correlationId: string,
+  state: InteractiveSimulatorState,
+): InteractiveApiResponse | undefined {
+  const list = PROJECT_LAYERS_PATTERN.exec(pathname);
+  if (list && method === 'GET') {
+    const found = lookupProject(list[1]!, correlationId, state);
+    if ('error' in found) return found.error;
+    return response(
+      {
+        projectId: found.project.id,
+        layers: projectLayers(found.project, state.layerVisibility.get(found.project.id)),
+      },
+      correlationId,
+      200,
+    );
+  }
+
+  const visibility = LAYER_VISIBILITY_PATTERN.exec(pathname);
+  if (visibility && method === 'PUT') {
+    const found = lookupProject(visibility[1]!, correlationId, state);
+    if ('error' in found) return found.error;
+    const layerId = visibility[2]!;
+    if (!isEvidenceLayerId(layerId)) return unknownLayer(correlationId);
+    const parsed = parseObject(bodyText, correlationId);
+    if ('error' in parsed) return parsed.error;
+    const keys = Object.keys(parsed.body);
+    if (typeof parsed.body['visible'] !== 'boolean' || keys.length !== 1) {
+      return problem(
+        correlationId,
+        400,
+        'INVALID_REQUEST',
+        'Invalid visibility request',
+        'The body must contain only the boolean field visible.',
+        [{ field: 'visible', message: 'Expected a boolean.' }],
+      );
+    }
+    const preferences = state.layerVisibility.get(found.project.id) ?? new Map();
+    preferences.set(layerId, parsed.body['visible']);
+    state.layerVisibility.set(found.project.id, preferences);
+    const layer = projectLayers(found.project, preferences).find(
+      (entry) => entry['id'] === layerId,
+    );
+    return response(layer!, correlationId, 200);
+  }
+
+  const tile = LAYER_TILE_PATTERN.exec(pathname);
+  if (tile && method === 'GET') {
+    const found = lookupProject(tile[1]!, correlationId, state);
+    if ('error' in found) return found.error;
+    const layerId = tile[2]!;
+    if (!isEvidenceLayerId(layerId)) return unknownLayer(correlationId);
+    const [z, x, y] = [Number(tile[3]), Number(tile[4]), Number(tile[5])];
+    if (z < 0 || z > 18 || x < 0 || y < 0 || x >= 2 ** z || y >= 2 ** z) {
+      return problem(
+        correlationId,
+        400,
+        'INVALID_TILE_COORDINATE',
+        'Invalid tile coordinate',
+        'z must be from 0 to 18 and x and y must lie within the XYZ tile matrix.',
+      );
+    }
+    const result = projectLayerTile(found.project, layerId, z, x, y);
+    if (!result) {
+      return problem(
+        correlationId,
+        409,
+        'LAYER_NOT_DRAWABLE',
+        'Layer is not drawable',
+        'The layer has no drawable evidence in its current readiness state.',
+      );
+    }
+    return response({}, correlationId, 200, {
+      contentType: 'image/png',
+      rawBody: result.body,
+      headers: {
+        'cache-control': 'public, max-age=60',
+        'x-map-attribution': result.attribution,
+        'x-simulator-fixture': result.marker,
+      },
+    });
+  }
+  return undefined;
+}
+
 export function routeInteractiveApi(
   method: string | undefined,
   url: URL,
@@ -761,6 +900,10 @@ export function routeInteractiveApi(
   const tile = method === 'GET' ? handleTile(url.pathname, correlationId) : undefined;
   if (tile) {
     return tile;
+  }
+  const layers = handleProjectLayers(method, url.pathname, bodyText, correlationId, state);
+  if (layers) {
+    return layers;
   }
   if (method === 'GET' && url.pathname === `${API_PATH}/search/filters`)
     return response(
