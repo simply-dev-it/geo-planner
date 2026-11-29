@@ -89,7 +89,9 @@ import { ProjectDetailState } from './project-detail-state';
         position: absolute;
         top: 16px;
         left: 52px;
-        max-width: calc(100% - 70px);
+        /* Same width as the layer and sources panels. */
+        width: min(320px, calc(100% - 70px));
+        box-sizing: border-box;
         border: 1px solid #d8e3d6;
         border-radius: 9px;
         background: #fffffff0;
@@ -131,12 +133,10 @@ import { ProjectDetailState } from './project-detail-state';
         flex: 0 4 auto;
         min-height: 38px;
       }
-      /* A collapsed bar shrinks to its header. */
+      /* A collapsed bar shrinks to its header height and keeps the column width. */
       .card:has(> * > section > button[aria-expanded='false']) {
         flex: 0 0 auto;
         min-height: 0;
-        align-self: flex-end;
-        width: max-content;
       }
       @media (max-width: 759px) {
         .title-card {

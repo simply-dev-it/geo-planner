@@ -505,12 +505,16 @@ test('saved map lists evidence layers with readiness and persists visibility cho
   await expect(warnings).toContainText('Podgląd planu nie rozstrzyga o prawie zabudowy.');
   await expect(warnings).toContainText('OUZ');
   await expect(sources.locator('[data-notice-section="limitations"]')).toBeVisible();
-  // Collapsing the layers shrinks their card to a narrow header bar.
+  // Collapsing the layers shrinks their card to its header; both bars keep one width.
   const layersToggle = page.locator('gp-layer-panel').getByRole('button', { name: 'Warstwy' });
-  await layersToggle.click();
   const layerCard = page.locator('.layer-card');
-  expect((await layerCard.boundingBox())!.height).toBeLessThan(60);
-  expect((await layerCard.boundingBox())!.width).toBeLessThan(200);
+  const openWidth = (await layerCard.boundingBox())!.width;
+  await layersToggle.click();
+  await expect(layersToggle).toHaveAttribute('aria-expanded', 'false');
+  await expect.poll(async () => (await layerCard.boundingBox())!.height).toBeLessThan(60);
+  // Every panel — title card, layers and sources — shares one width.
+  for (const selector of ['.layer-card', '.source-card', '.title-card'])
+    expect((await page.locator(selector).boundingBox())!.width).toBe(openWidth);
   await page.screenshot({ path: 'test-results/layers-collapsed.png', animations: 'disabled' });
   await layersToggle.click();
   await page.screenshot({ path: 'test-results/layers-desktop.png', animations: 'disabled' });

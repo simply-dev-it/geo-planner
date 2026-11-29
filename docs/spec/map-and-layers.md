@@ -87,7 +87,8 @@ shows two collapsible bars beside the bounded project map: **Warstwy** (open)
 and **Źródła i ograniczenia** (collapsed). Desktop places them in a right column;
 below 760 px they form a bottom sheet of at most half the map height. Each bar
 scrolls internally and the layer list keeps priority for space. A collapsed bar
-shrinks to its header. The project creator map shows one short attribution line
+shrinks to its header height; the title card and both bars always share one
+width (320 px on desktop). The project creator map shows one short attribution line
 of provider names (e.g. "© GUGiK"), with full texts on hover.
 
 The panel lists ten evidence layers, top-most first: **Działki projektu**,
