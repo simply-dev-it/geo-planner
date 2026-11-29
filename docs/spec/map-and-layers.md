@@ -114,8 +114,8 @@ top. Users cannot reorder layers or change opacity.
   warnings. Escape, blur, outside tap or scroll closes it. The status, plus the
   nothing-drawn note, is the checkbox's accessible description.
 - **Źródła i ograniczenia** gathers everything else in one place. Its header
-  shows the number of notices before expanding. Sections by notice type, each
-  with its count: **Ostrzeżenia warstw** (each distinct warning once, followed
+  shows the number of notices before expanding. Sections by notice type; the
+  two notice sections show counts that add up to the header number: **Ostrzeżenia warstw** (each distinct warning once, followed
   by the layers it applies to), **Ograniczenia projektu** (the preview confirms
   neither boundaries nor legal status, plus project limitations) and **Źródła**
   (parcel provider with source date or "nieznany", and the full attribution of

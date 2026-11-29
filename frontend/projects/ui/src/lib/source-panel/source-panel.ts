@@ -20,7 +20,8 @@ export interface NoticeSection {
 
 /**
  * Collapsible bar that gathers notices and sources in one place: a header badge with the
- * notice count, then one disclosure section per notice type. Presentational only.
+ * notice count, then one disclosure section per notice type. Only counted sections show a
+ * number, so the visible numbers always add up to the badge. Presentational only.
  */
 @Component({
   selector: 'gp-source-panel',
@@ -60,7 +61,9 @@ export interface NoticeSection {
               >
                 <span aria-hidden="true" class="text-stone-400 group-open:rotate-90">▸</span>
                 <span class="flex-1">{{ section.title }}</span>
-                <span class="font-normal text-stone-500">{{ section.items.length }}</span>
+                @if (section.counted) {
+                  <span class="font-normal text-stone-500">{{ section.items.length }}</span>
+                }
               </summary>
               <ul class="mt-1 space-y-1 pl-4 text-stone-700">
                 @for (item of section.items; track $index) {

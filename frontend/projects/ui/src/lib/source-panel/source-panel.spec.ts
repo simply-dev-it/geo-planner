@@ -40,5 +40,10 @@ describe('SourcePanel', () => {
     expect(warnings.open).toBe(true);
     expect(warnings.textContent).toContain('Raster poglądowy.');
     expect(warnings.textContent).toContain('EGiB');
+    // Numbers in the sections add up to the badge; the uncounted sources show none.
+    const counts = [...element.querySelectorAll('[data-notice-section] summary')].map((summary) =>
+      summary.querySelector('span:last-child')?.textContent?.trim(),
+    );
+    expect(counts).toEqual(['1', '2', 'Źródła']);
   });
 });
