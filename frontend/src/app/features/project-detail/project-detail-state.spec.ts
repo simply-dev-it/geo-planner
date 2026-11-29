@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import { RuntimeConfigService } from '../../core/runtime-config/runtime-config';
+import { noticeSections } from './layer-rows';
 import { ProjectDetailState } from './project-detail-state';
 
 const json = { headers: { 'Content-Type': 'application/json' } };
@@ -137,8 +138,13 @@ describe('ProjectDetailState', () => {
       expect(ortho.legend?.kind).toBe('image');
       expect(ortho.info?.[0]).toContain('Zdjęcie lotnicze');
       expect(ortho.info?.[1]).toContain('stan danych nieznany');
-      expect(state.projectSource()[0]).toBe('Działki: fixture · stan danych nieznany.');
-      expect(state.projectSource()[1]).toContain('nie potwierdza granic');
+      const notices = noticeSections(state.project()!, state.layers(), ['GUGiK ORTO WMS']);
+      expect(notices.map((section) => [section.id, section.items.length])).toEqual([
+        ['warnings', 0],
+        ['limitations', 1],
+        ['sources', 2],
+      ]);
+      expect(ortho.info?.join(' ')).not.toContain('⚠');
     });
 
     it('limits zoom to twice the finest drawable raster resolution', () => {

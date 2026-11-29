@@ -4,7 +4,7 @@ import { LayerRow } from 'ui';
 import { Subscription } from 'rxjs';
 
 import { PROJECT_API, baseMapTileTemplate } from '../../core/project-api/project-api';
-import { layerRow, projectSourceLines } from './layer-rows';
+import { layerRow } from './layer-rows';
 
 export type LayersLoad = 'idle' | 'loading' | 'ready' | 'failed';
 
@@ -55,12 +55,6 @@ export class ProjectDetailState {
       }),
     ),
   );
-
-  /** Project-level provenance, shown once behind the title's help tip. */
-  readonly projectSource = computed<string[]>(() => {
-    const project = this._project();
-    return project ? projectSourceLines(project) : [];
-  });
 
   readonly overlays = computed<EvidenceOverlayView[]>(() => {
     const project = this._project();

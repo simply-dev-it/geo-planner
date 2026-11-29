@@ -80,10 +80,13 @@ Plan zones and OUZ are rendered at 0.25 m/px from the published 2026-06-17
 general plan GML (the configured APP document retained in `mapa/sources`) with
 the legacy palette; designations are listed in the dataset, not drawn. The
 [capture manifest](../../backend-simulator/fixtures/ciezkowice-capture/capture.json)
-keeps each stored response's URL, fetch time, HTTP status, MIME type, SHA-256
-and size; failed attempts recorded from now on are kept as history. Raw PNG
-response bytes are stored unchanged; the simulator verifies checksums and
-decodes them. In total 26 requests were sent: two GetCapabilities (WMTS, KINA),
+keeps each stored response's URL, fetch time, HTTP status, MIME type, original
+file name, SHA-256 and size. Response bodies and the two derived plan rasters
+are concatenated unchanged into `capture.bin`; each entry records its offset and
+length, and the simulator verifies the bundle and every entry checksum before
+decoding. The one-off capture script was removed after use: the capture is a
+frozen fixture, not maintained tooling; a new capture needs new owner
+authorization and new tooling. In total 26 requests were sent: two GetCapabilities (WMTS, KINA),
 one KINA GetMap rejected with `LayerNotDefined` for the legacy layer names, and
 23 stored responses (about 3 MB); artifacts total about 2.9 MiB.
 
@@ -156,13 +159,7 @@ mise exec -- node backend-simulator/scripts/import-ciezkowice-snapshot.mjs
 
 This optional importer uses pinned frontend proj4/OpenLayers tooling and macOS
 `sips` for import-time JPEG decoding; its orthophoto raster output is not checked
-in. The Ciężkowice evidence capture reuses stored responses and only repeats
-network requests for missing files, so it needs separate owner authorization
-only when the extent, layers or resolution change:
-
-```bash
-mise exec -- node backend-simulator/scripts/capture-ciezkowice-layers.mjs
-```
+in. The Ciężkowice evidence capture has no maintained script (see above).
 
 Simulator runtime/build/tests consume the
 checked-in data and need neither `sips` nor those frontend packages. Do not format

@@ -395,8 +395,13 @@ test('captured Ciezkowice lookup shows the real base map and parcels, then adds 
   await preview(page, 'Ciężkowice');
   await page.getByRole('button', { name: 'Zapisz projekt', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Mapa zapisanego projektu' })).toBeVisible();
-  await expect(page.locator('.map-attribution')).toHaveText('© GUGiK · plan ogólny gminy');
-  await expect(page.locator('.map-attribution')).toHaveAttribute('title', /GUGiK ORTO WMS/);
+  await expect(page.locator('.map-attribution')).toHaveCount(0);
+  const sourcesBar = page.locator('gp-source-panel');
+  await sourcesBar.getByRole('button', { name: /Źródła i ograniczenia/ }).click();
+  await sourcesBar.locator('[data-notice-section="sources"] summary').click();
+  await expect(sourcesBar.locator('[data-notice-section="sources"]')).toContainText(
+    'GUGiK ORTO WMS',
+  );
   const panel = page.locator('gp-layer-panel');
   for (const id of [
     'ortho',
@@ -492,11 +497,22 @@ test('saved map lists evidence layers with readiness and persists visibility cho
   await page.keyboard.press('Escape');
   await expect(tooltip).toBeHidden();
 
-  await page.getByRole('button', { name: 'Źródło projektu' }).hover();
-  const source = page.getByRole('tooltip').filter({ hasText: 'nie potwierdza granic' });
-  await expect(source).toBeVisible();
-  await expect(source).toContainText('stan danych');
-  await expect(page.locator('gp-source-panel')).toHaveCount(0);
+  const sources = page.locator('gp-source-panel');
+  const sourcesToggle = sources.getByRole('button', { name: /Źródła i ograniczenia/ });
+  await expect(sourcesToggle).toContainText(/\d+/);
+  await sourcesToggle.click();
+  const warnings = sources.locator('[data-notice-section="warnings"]');
+  await expect(warnings).toContainText('Podgląd planu nie rozstrzyga o prawie zabudowy.');
+  await expect(warnings).toContainText('OUZ');
+  await expect(sources.locator('[data-notice-section="limitations"]')).toBeVisible();
+  // Collapsing the layers shrinks their card to a narrow header bar.
+  const layersToggle = page.locator('gp-layer-panel').getByRole('button', { name: 'Warstwy' });
+  await layersToggle.click();
+  const layerCard = page.locator('.layer-card');
+  expect((await layerCard.boundingBox())!.height).toBeLessThan(60);
+  expect((await layerCard.boundingBox())!.width).toBeLessThan(200);
+  await page.screenshot({ path: 'test-results/layers-collapsed.png', animations: 'disabled' });
+  await layersToggle.click();
   await page.screenshot({ path: 'test-results/layers-desktop.png', animations: 'disabled' });
 
   await page.reload();

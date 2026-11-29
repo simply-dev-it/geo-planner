@@ -122,23 +122,28 @@ test('captured Ciężkowice extent serves real layers with honest provenance', (
   const state = createInteractiveSimulatorState();
   const [minE, minN] = CAPTURE_EXTENT;
   const id = createProject(state, [minE + 50, minN + 50, minE + 250, minN + 250]);
-  const result = Object.fromEntries(layers(state, id).map((layer) => [layer['id'], layer]));
+  const result = new Map(layers(state, id).map((layer) => [String(layer['id']), layer]));
+  const get = (layerId: string): Layer => {
+    const layer = result.get(layerId);
+    assert.ok(layer, layerId);
+    return layer;
+  };
   for (const layerId of ALL_CAPTURED) {
-    const layer = result[layerId]!;
+    const layer = get(layerId);
     assert.equal(layer['readiness'], 'ready', layerId);
     assert.ok(typeof layer.provenance['resolution'] === 'number', layerId);
     // Attributions travel in HTTP headers, which must stay ASCII.
     assert.match(String(layer.provenance['attribution']), /^[\x20-\x7e]+$/);
   }
-  assert.equal(result['ortho']!.provenance['resolution'], 0.5);
-  assert.equal(result['egib']!.provenance['resolution'], 0.25);
-  assert.equal(result['egib']!.provenance['provider'], 'GUGIK_KIEG_WMS');
-  assert.equal(result['egib']!.provenance['sourceDataDate'], null);
-  assert.match(String(result['egib']!.provenance['acquiredAt']), /^2026-11-29T/);
-  assert.equal(result['planning-zones']!.provenance['sourceDataDate'], '2026-06-17');
-  assert.equal(result['planning-zones']!.provenance['acquiredAt'], null);
-  assert.match(String(result['planning-zones']!.provenance['dataset']), /39SO/);
-  assert.equal(result['parcels']!.provenance['resolution'], null);
+  assert.equal(get('ortho').provenance['resolution'], 0.5);
+  assert.equal(get('egib').provenance['resolution'], 0.25);
+  assert.equal(get('egib').provenance['provider'], 'GUGIK_KIEG_WMS');
+  assert.equal(get('egib').provenance['sourceDataDate'], null);
+  assert.match(String(get('egib').provenance['acquiredAt']), /^2026-11-29T/);
+  assert.equal(get('planning-zones').provenance['sourceDataDate'], '2026-06-17');
+  assert.equal(get('planning-zones').provenance['acquiredAt'], null);
+  assert.match(String(get('planning-zones').provenance['dataset']), /39SO/);
+  assert.equal(get('parcels').provenance['resolution'], null);
 });
 
 test('real sample areas outside the capture report no coverage', () => {

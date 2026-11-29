@@ -20,7 +20,9 @@
       "provider": "GUGIK_ORTO_WMS",
       "dataset": "GUGiK ORTO StandardResolution · Raster",
       "acquiredAt": "2026-11-29T12:20:29Z",
-      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&CRS=EPSG%3A2180&BBOX=213531.75%2C642400.5%2C214043.75%2C642912.5&WIDTH=1024&HEIGHT=1024&FORMAT=image%2Fpng&TRANSPARENT=TRUE"
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&CRS=EPSG%3A2180&BBOX=213531.75%2C642400.5%2C214043.75%2C642912.5&WIDTH=1024&HEIGHT=1024&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+      "offset": 0,
+      "length": 1652106
     },
     {
       "id": "egib",
@@ -32,7 +34,9 @@
       "provider": "GUGIK_KIEG_WMS",
       "dataset": "KIEG · budynki, numery_dzialek",
       "acquiredAt": "2026-11-29T12:21:09Z",
-      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaEwidencjiGruntow?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=budynki%2Cnumery_dzialek&STYLES=&CRS=EPSG%3A2180&BBOX=213531.75%2C642400.5%2C214043.75%2C642912.5&WIDTH=2048&HEIGHT=2048&FORMAT=image%2Fpng&TRANSPARENT=TRUE"
+      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaEwidencjiGruntow?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=budynki%2Cnumery_dzialek&STYLES=&CRS=EPSG%3A2180&BBOX=213531.75%2C642400.5%2C214043.75%2C642912.5&WIDTH=2048&HEIGHT=2048&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+      "offset": 1652106,
+      "length": 165540
     },
     {
       "id": "land-classes",
@@ -44,7 +48,9 @@
       "provider": "GUGIK_KIEG_WMS",
       "dataset": "KIEG · uzytki, kontury",
       "acquiredAt": "2026-11-29T12:21:11Z",
-      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaEwidencjiGruntow?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=uzytki%2Ckontury&STYLES=&CRS=EPSG%3A2180&BBOX=213531.75%2C642400.5%2C214043.75%2C642912.5&WIDTH=2048&HEIGHT=2048&FORMAT=image%2Fpng&TRANSPARENT=TRUE"
+      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaEwidencjiGruntow?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=uzytki%2Ckontury&STYLES=&CRS=EPSG%3A2180&BBOX=213531.75%2C642400.5%2C214043.75%2C642912.5&WIDTH=2048&HEIGHT=2048&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+      "offset": 1817646,
+      "length": 435180
     },
     {
       "id": "addresses",
@@ -56,7 +62,9 @@
       "provider": "GUGIK_KINA_WMS",
       "dataset": "KINA · A08_Ulice, A07_Punkty_adresowe",
       "acquiredAt": "2026-11-29T12:21:44Z",
-      "url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaNumeracjiAdresowej?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=A08_Ulice%2CA07_Punkty_adresowe&STYLES=&CRS=EPSG%3A2180&BBOX=213531.75%2C642400.5%2C214043.75%2C642912.5&WIDTH=2048&HEIGHT=2048&FORMAT=image%2Fpng&TRANSPARENT=TRUE"
+      "url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaNumeracjiAdresowej?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=A08_Ulice%2CA07_Punkty_adresowe&STYLES=&CRS=EPSG%3A2180&BBOX=213531.75%2C642400.5%2C214043.75%2C642912.5&WIDTH=2048&HEIGHT=2048&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+      "offset": 2252826,
+      "length": 59340
     },
     {
       "id": "power",
@@ -68,7 +76,9 @@
       "provider": "GUGIK_KIUT_WMS",
       "dataset": "KIUT · przewod_elektroenergetyczny",
       "acquiredAt": "2026-11-29T12:21:12Z",
-      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=przewod_elektroenergetyczny&STYLES=&CRS=EPSG%3A2180&BBOX=213531.75%2C642400.5%2C214043.75%2C642912.5&WIDTH=2048&HEIGHT=2048&FORMAT=image%2Fpng&TRANSPARENT=TRUE"
+      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=przewod_elektroenergetyczny&STYLES=&CRS=EPSG%3A2180&BBOX=213531.75%2C642400.5%2C214043.75%2C642912.5&WIDTH=2048&HEIGHT=2048&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+      "offset": 2312166,
+      "length": 117347
     },
     {
       "id": "water",
@@ -80,7 +90,9 @@
       "provider": "GUGIK_KIUT_WMS",
       "dataset": "KIUT · przewod_wodociagowy",
       "acquiredAt": "2026-11-29T12:21:13Z",
-      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=przewod_wodociagowy&STYLES=&CRS=EPSG%3A2180&BBOX=213531.75%2C642400.5%2C214043.75%2C642912.5&WIDTH=2048&HEIGHT=2048&FORMAT=image%2Fpng&TRANSPARENT=TRUE"
+      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=przewod_wodociagowy&STYLES=&CRS=EPSG%3A2180&BBOX=213531.75%2C642400.5%2C214043.75%2C642912.5&WIDTH=2048&HEIGHT=2048&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+      "offset": 2429513,
+      "length": 30537
     },
     {
       "id": "sewer",
@@ -92,7 +104,9 @@
       "provider": "GUGIK_KIUT_WMS",
       "dataset": "KIUT · przewod_kanalizacyjny",
       "acquiredAt": "2026-11-29T12:21:14Z",
-      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=przewod_kanalizacyjny&STYLES=&CRS=EPSG%3A2180&BBOX=213531.75%2C642400.5%2C214043.75%2C642912.5&WIDTH=2048&HEIGHT=2048&FORMAT=image%2Fpng&TRANSPARENT=TRUE"
+      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=przewod_kanalizacyjny&STYLES=&CRS=EPSG%3A2180&BBOX=213531.75%2C642400.5%2C214043.75%2C642912.5&WIDTH=2048&HEIGHT=2048&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+      "offset": 2460050,
+      "length": 23576
     }
   ],
   "plan": [
@@ -109,7 +123,9 @@
       "sourceDataDate": "2026-06-17",
       "source": "mapa/sources/plan-ogolny-2026-06-17.gml",
       "sourceSha256": "84088d81f4386abd6e8e70488ffece8b14af15c9005359f2485e02104d03217e",
-      "sourceUrl": "https://bip.malopolska.pl/api/files/4175704"
+      "sourceUrl": "https://bip.malopolska.pl/api/files/4175704",
+      "offset": 2483626,
+      "length": 30553
     },
     {
       "id": "ouz",
@@ -124,7 +140,9 @@
       "sourceDataDate": "2026-06-17",
       "source": "mapa/sources/plan-ogolny-2026-06-17.gml",
       "sourceSha256": "84088d81f4386abd6e8e70488ffece8b14af15c9005359f2485e02104d03217e",
-      "sourceUrl": "https://bip.malopolska.pl/api/files/4175704"
+      "sourceUrl": "https://bip.malopolska.pl/api/files/4175704",
+      "offset": 2514179,
+      "length": 32470
     }
   ],
   "base": {
@@ -143,112 +161,144 @@
         "col": 2001,
         "file": "base-2347-2001.png",
         "sha256": "56fb98f59e2e83da79678a5c6cc730a1e084c6ec9fe39c033b378baaa67ec6dd",
-        "acquiredAt": "2026-11-29T12:21:15Z"
+        "acquiredAt": "2026-11-29T12:21:15Z",
+        "offset": 2546649,
+        "length": 48371
       },
       {
         "row": 2347,
         "col": 2002,
         "file": "base-2347-2002.png",
         "sha256": "f0820ff1f854ba9bbcbe06b427d5b0a9e11b091c8e2ce8b4277a68b09d5d54b0",
-        "acquiredAt": "2026-11-29T12:21:16Z"
+        "acquiredAt": "2026-11-29T12:21:16Z",
+        "offset": 2595020,
+        "length": 40948
       },
       {
         "row": 2347,
         "col": 2003,
         "file": "base-2347-2003.png",
         "sha256": "b342c359124815d24010abad4073eba95279f8e5972844c6dc5ca20c3d96a5cb",
-        "acquiredAt": "2026-11-29T12:21:16Z"
+        "acquiredAt": "2026-11-29T12:21:16Z",
+        "offset": 2635968,
+        "length": 23836
       },
       {
         "row": 2347,
         "col": 2004,
         "file": "base-2347-2004.png",
         "sha256": "11a6241324e2b1dbf86cfcff5ccc3487b292501510a404ee970761b9888e5571",
-        "acquiredAt": "2026-11-29T12:21:17Z"
+        "acquiredAt": "2026-11-29T12:21:17Z",
+        "offset": 2659804,
+        "length": 41736
       },
       {
         "row": 2348,
         "col": 2001,
         "file": "base-2348-2001.png",
         "sha256": "0851931dcd0e5027a0969da2029716a1a0ee0e451a6fec8626331193f1cc8234",
-        "acquiredAt": "2026-11-29T12:21:17Z"
+        "acquiredAt": "2026-11-29T12:21:17Z",
+        "offset": 2701540,
+        "length": 36331
       },
       {
         "row": 2348,
         "col": 2002,
         "file": "base-2348-2002.png",
         "sha256": "f28898ef72d7270978cdb68cbbaeb9b2728c8f92f578dd18266233394c36c170",
-        "acquiredAt": "2026-11-29T12:21:18Z"
+        "acquiredAt": "2026-11-29T12:21:18Z",
+        "offset": 2737871,
+        "length": 28165
       },
       {
         "row": 2348,
         "col": 2003,
         "file": "base-2348-2003.png",
         "sha256": "141a9d84ce67624e3595dffaed3bfdc59ad331b0e8f936767c632df6d6acc2d6",
-        "acquiredAt": "2026-11-29T12:21:18Z"
+        "acquiredAt": "2026-11-29T12:21:18Z",
+        "offset": 2766036,
+        "length": 22889
       },
       {
         "row": 2348,
         "col": 2004,
         "file": "base-2348-2004.png",
         "sha256": "f9d3401f267c2d0837b99dd4ae8ec19e3f4c737269e93fdcc7ace8241c1aabef",
-        "acquiredAt": "2026-11-29T12:21:19Z"
+        "acquiredAt": "2026-11-29T12:21:19Z",
+        "offset": 2788925,
+        "length": 33068
       },
       {
         "row": 2349,
         "col": 2001,
         "file": "base-2349-2001.png",
         "sha256": "43696e9b25b1a1843349677f84f5cd2e8297c2df262cf20897cfa12a442d3749",
-        "acquiredAt": "2026-11-29T12:21:19Z"
+        "acquiredAt": "2026-11-29T12:21:19Z",
+        "offset": 2821993,
+        "length": 26341
       },
       {
         "row": 2349,
         "col": 2002,
         "file": "base-2349-2002.png",
         "sha256": "3ee9952dbdb00919a263dea15d39fcbf9cf7c9ef6cd1d4f81f43fbe2fc6fb4aa",
-        "acquiredAt": "2026-11-29T12:21:20Z"
+        "acquiredAt": "2026-11-29T12:21:20Z",
+        "offset": 2848334,
+        "length": 36094
       },
       {
         "row": 2349,
         "col": 2003,
         "file": "base-2349-2003.png",
         "sha256": "ed7024053b5022aa2967b47bc440dad73f4ea668e873475c59607c4fa03d5999",
-        "acquiredAt": "2026-11-29T12:21:21Z"
+        "acquiredAt": "2026-11-29T12:21:21Z",
+        "offset": 2884428,
+        "length": 25354
       },
       {
         "row": 2349,
         "col": 2004,
         "file": "base-2349-2004.png",
         "sha256": "a0074458150145c93ee78ef8a6d7678c759f2b90f3c9a973d7748bace0d5a29c",
-        "acquiredAt": "2026-11-29T12:21:21Z"
+        "acquiredAt": "2026-11-29T12:21:21Z",
+        "offset": 2909782,
+        "length": 31622
       },
       {
         "row": 2350,
         "col": 2001,
         "file": "base-2350-2001.png",
         "sha256": "0eb8b42adb3bebf8438c6e466bb7fd524293c0dc0b84a38cb3181fc490349bec",
-        "acquiredAt": "2026-11-29T12:21:22Z"
+        "acquiredAt": "2026-11-29T12:21:22Z",
+        "offset": 2941404,
+        "length": 23073
       },
       {
         "row": 2350,
         "col": 2002,
         "file": "base-2350-2002.png",
         "sha256": "f22043a8a9f5e6f9d3b54d649966aab7fbab60458c3c5ae27277d8d200ca7ce6",
-        "acquiredAt": "2026-11-29T12:21:22Z"
+        "acquiredAt": "2026-11-29T12:21:22Z",
+        "offset": 2964477,
+        "length": 18068
       },
       {
         "row": 2350,
         "col": 2003,
         "file": "base-2350-2003.png",
         "sha256": "8079638a8ee12bafac3719e14fa76ce271db6ad6f3d9035e792f2b3a2a509367",
-        "acquiredAt": "2026-11-29T12:21:23Z"
+        "acquiredAt": "2026-11-29T12:21:23Z",
+        "offset": 2982545,
+        "length": 28712
       },
       {
         "row": 2350,
         "col": 2004,
         "file": "base-2350-2004.png",
         "sha256": "6a5553c9a474e7af41ee5db1be351819890d016a2eddca674143c9d67859881d",
-        "acquiredAt": "2026-11-29T12:21:23Z"
+        "acquiredAt": "2026-11-29T12:21:23Z",
+        "offset": 3011257,
+        "length": 21267
       }
     ]
   },
@@ -534,5 +584,11 @@
     "One bounded 512 x 512 m capture; not refreshed, not national coverage.",
     "WMS renderings are indicative; GetMap does not report source data dates.",
     "Plan zones and OUZ are rendered from the published GML; designations are listed, not drawn."
-  ]
+  ],
+  "bundle": {
+    "file": "capture.bin",
+    "sha256": "75435c5aa806bb2c01f5ddf923fd3aabecc56e6bd02442f9c73f4e2f1de784bc",
+    "bytes": 3032524,
+    "note": "Stored response bodies and derived plan rasters concatenated unchanged; each entry keeps its original file name, offset, length and SHA-256."
+  }
 }

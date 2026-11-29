@@ -6,10 +6,13 @@ import { decodeRgbaPng } from './png.js';
 
 type Bounds = readonly [number, number, number, number];
 
-interface CapturedLayer {
+interface Packed {
+  offset: number;
+  length: number;
+  sha256: string;
+}
+interface CapturedLayer extends Partial<Packed> {
   id: string;
-  file?: string;
-  sha256?: string;
   width?: number;
   height?: number;
   resolution?: number;
@@ -19,10 +22,8 @@ interface CapturedLayer {
   url: string;
   failed?: boolean;
 }
-interface DerivedPlanLayer {
+interface DerivedPlanLayer extends Packed {
   id: string;
-  file: string;
-  sha256: string;
   width: number;
   height: number;
   resolution: number;
@@ -30,15 +31,14 @@ interface DerivedPlanLayer {
   dataset: string;
   sourceDataDate: string;
 }
-interface BaseTile {
+interface BaseTile extends Packed {
   row: number;
   col: number;
-  file: string;
-  sha256: string;
   acquiredAt: string;
 }
 interface CaptureManifest {
   extent: Bounds;
+  bundle: { sha256: string; bytes: number };
   layers: CapturedLayer[];
   plan: DerivedPlanLayer[];
   base: {
@@ -49,10 +49,9 @@ interface CaptureManifest {
   };
 }
 
-const FIXTURES = new URL('../fixtures/ciezkowice-capture/', import.meta.url);
 /** One-off owner-authorized GUGiK capture for the Ciężkowice simulator area. */
 export const CAPTURE = JSON.parse(
-  readFileSync(new URL('capture.json', FIXTURES), 'utf8'),
+  readFileSync(new URL('../fixtures/ciezkowice-capture/capture.json', import.meta.url), 'utf8'),
 ) as CaptureManifest;
 export const CAPTURE_EXTENT = CAPTURE.extent;
 
@@ -76,12 +75,12 @@ const ATTRIBUTION: Record<string, string> = {
 
 export function capturedLayer(id: string): CapturedLayerInfo | undefined {
   const captured = CAPTURE.layers.find((layer) => layer.id === id && !layer.failed);
-  if (captured)
+  if (captured && typeof captured.resolution === 'number')
     return {
       id,
       provider: captured.provider,
       dataset: captured.dataset,
-      resolution: captured.resolution!,
+      resolution: captured.resolution,
       sourceDataDate: null,
       acquiredAt: captured.acquiredAt,
       attribution: `${ATTRIBUTION[captured.provider] ?? 'GUGiK WMS'}; one-off capture ${captured.acquiredAt.slice(0, 10)}; indicative only.`,
@@ -106,11 +105,30 @@ export interface Raster {
   readonly pixels: Buffer;
 }
 
-function verified(file: string, sha256: string): Buffer {
-  const bytes = readFileSync(new URL(file, FIXTURES));
-  if (createHash('sha256').update(bytes).digest('hex') !== sha256)
-    throw new Error(`Captured fixture checksum mismatch: ${file}`);
+let bundle: Buffer | undefined;
+
+/** One stored body from the checked bundle, verified against its own checksum. */
+function verified(entry: Packed): Buffer {
+  if (!bundle) {
+    const bytes = readFileSync(
+      new URL('../fixtures/ciezkowice-capture/capture.bin', import.meta.url),
+    );
+    if (createHash('sha256').update(bytes).digest('hex') !== CAPTURE.bundle.sha256)
+      throw new Error('Captured bundle checksum mismatch');
+    bundle = bytes;
+  }
+  const bytes = bundle.subarray(entry.offset, entry.offset + entry.length);
+  if (createHash('sha256').update(bytes).digest('hex') !== entry.sha256)
+    throw new Error('Captured entry checksum mismatch');
   return bytes;
+}
+
+function isPacked(entry: Partial<Packed>): entry is Packed {
+  return (
+    typeof entry.offset === 'number' &&
+    typeof entry.length === 'number' &&
+    typeof entry.sha256 === 'string'
+  );
 }
 
 const rasters = new Map<string, Raster>();
@@ -121,10 +139,10 @@ export function capturedRaster(id: string): Raster | undefined {
   if (cached) return cached;
   let raster: Raster | undefined;
   const captured = CAPTURE.layers.find((layer) => layer.id === id && !layer.failed);
-  if (captured) raster = decodeRgbaPng(verified(captured.file!, captured.sha256!));
+  if (captured && isPacked(captured)) raster = decodeRgbaPng(verified(captured));
   const plan = CAPTURE.plan.find((layer) => layer.id === id);
   if (plan) {
-    const pixels = inflateSync(verified(plan.file, plan.sha256), {
+    const pixels = inflateSync(verified(plan), {
       maxOutputLength: plan.width * plan.height * 4,
     });
     if (pixels.length !== plan.width * plan.height * 4)
@@ -149,7 +167,7 @@ export function basePixel(e: number, n: number): Buffer | undefined {
   let tile = baseTiles.get(key);
   if (tile === undefined) {
     const entry = base.tiles.find((t) => t.row === row && t.col === col);
-    tile = entry ? decodeRgbaPng(verified(entry.file, entry.sha256)) : null;
+    tile = entry ? decodeRgbaPng(verified(entry)) : null;
     baseTiles.set(key, tile);
   }
   if (!tile) return undefined;

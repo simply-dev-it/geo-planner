@@ -83,11 +83,12 @@ controls do not initialize and no dedicated offline explanation appears.
 ## Replacement Application: Saved Project Layers
 
 Runtime: Angular with the offline fixture simulator. Opening a saved project
-shows a collapsible **Warstwy** panel beside the bounded project map (desktop:
-right column; below 760 px: a bottom sheet of at most half the map height). The
-list scrolls inside the panel. Map attribution under it is one short line of
-provider names (e.g. "© GUGiK · plan ogólny gminy"); the full attribution texts
-appear on hover. The project creator map uses the same short line.
+shows two collapsible bars beside the bounded project map: **Warstwy** (open)
+and **Źródła i ograniczenia** (collapsed). Desktop places them in a right column;
+below 760 px they form a bottom sheet of at most half the map height. Each bar
+scrolls internally and the layer list keeps priority for space. A collapsed bar
+shrinks to its header. The project creator map shows one short attribution line
+of provider names (e.g. "© GUGiK"), with full texts on hover.
 
 The panel lists ten evidence layers, top-most first: **Działki projektu**,
 **Kanalizacja**, **Wodociąg**, **Sieć elektroenergetyczna**, **Nazwy ulic i
@@ -111,11 +112,14 @@ top. Users cannot reorder layers or change opacity.
   layer shows, its dataset with source and acquisition dates, and its own
   warnings. Escape, blur, outside tap or scroll closes it. The status, plus the
   nothing-drawn note, is the checkbox's accessible description.
-- Project-level provenance appears once, behind a **Źródło projektu** help tip
-  next to the project dimensions in the title card: parcel provider and source
-  date (or "nieznany"), that the preview confirms neither boundaries nor legal
-  status, and the project limitations. Nothing is repeated per layer, and
-  missing values are shown as missing, never inferred.
+- **Źródła i ograniczenia** gathers everything else in one place. Its header
+  shows the number of notices before expanding. Sections by notice type, each
+  with its count: **Ostrzeżenia warstw** (each distinct warning once, followed
+  by the layers it applies to), **Ograniczenia projektu** (the preview confirms
+  neither boundaries nor legal status, plus project limitations) and **Źródła**
+  (parcel provider with source date or "nieznany", and the full attribution of
+  every drawn map layer). The saved map has no separate attribution line, and
+  layer tips do not repeat warnings. Missing values are shown as missing.
 - A visibility change is saved for the project before the switch changes; the
   row is disabled while saving. A failed save keeps the previous value and shows
   a per-row error. Reopening the project restores saved choices. There are no

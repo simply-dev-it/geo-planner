@@ -13,17 +13,17 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Project, ResolvedParcel } from 'geo-planner-api';
-import { HelpTip, LayerPanel, LayerVisibilityChange } from 'ui';
+import { LayerPanel, LayerVisibilityChange, SourcePanel } from 'ui';
 
 import { parcelCountLabel } from '../project-creation/working-area';
 import { AoiMapAdapter } from '../project-creation/aoi-map-adapter';
-import { shortAttribution } from '../../core/map/attribution';
+import { noticeSections } from './layer-rows';
 import { ProjectDetailState } from './project-detail-state';
 
 @Component({
   selector: 'app-project-detail-page',
   providers: [ProjectDetailState],
-  imports: [RouterLink, LayerPanel, HelpTip],
+  imports: [RouterLink, LayerPanel, SourcePanel],
   template: `
     <section class="saved-map">
       <div
@@ -38,12 +38,11 @@ import { ProjectDetailState } from './project-detail-state';
         <a routerLink="/projects/new" class="text-xs text-emerald-800">← Nowy projekt</a>
         @if (project(); as item) {
           <h1>{{ item.name }}</h1>
-          <span class="flex items-center gap-1.5 text-xs text-stone-500"
+          <span class="text-xs text-stone-500"
             >Wycinek projektu · {{ round(item.workingExtent.widthMetres) }} ×
             {{ round(item.workingExtent.heightMetres) }} m ·
-            {{ parcelCountLabel(item.parcelIds.length) }}
-            <gp-help-tip label="Źródło projektu" [text]="projectSource()" />
-          </span>
+            {{ parcelCountLabel(item.parcelIds.length) }}</span
+          >
         }
         @if (loading()) {
           <p role="status">Otwieranie projektu…</p>
@@ -63,19 +62,9 @@ import { ProjectDetailState } from './project-detail-state';
               (retried)="retryLayers()"
             />
           </div>
-          @if (attributions().length) {
-            <p
-              class="map-attribution"
-              [attr.title]="
-                attributions().join(
-                  '
-'
-                )
-              "
-            >
-              © {{ attributionLabel() }}
-            </p>
-          }
+          <div class="card source-card">
+            <gp-source-panel [sections]="notices()" />
+          </div>
         </div>
       }
     </section>
@@ -112,18 +101,6 @@ import { ProjectDetailState } from './project-detail-state';
         font-weight: 650;
         margin: 5px 0;
       }
-      .map-attribution {
-        margin-top: auto;
-        flex-shrink: 0;
-        align-self: flex-end;
-        border-radius: 4px;
-        pointer-events: auto;
-        background: #ffffffde;
-        padding: 4px 7px;
-        font-size: 10px;
-        line-height: 1.3;
-        color: #50634e;
-      }
       .side-stack {
         position: absolute;
         top: 16px;
@@ -149,6 +126,17 @@ import { ProjectDetailState } from './project-detail-state';
       .layer-card {
         flex: 0 1 auto;
         min-height: 132px;
+      }
+      .source-card {
+        flex: 0 4 auto;
+        min-height: 38px;
+      }
+      /* A collapsed bar shrinks to its header. */
+      .card:has(> * > section > button[aria-expanded='false']) {
+        flex: 0 0 auto;
+        min-height: 0;
+        align-self: flex-end;
+        width: max-content;
       }
       @media (max-width: 759px) {
         .title-card {
@@ -184,9 +172,11 @@ export class ProjectDetailPage implements OnInit, OnDestroy {
   readonly error = computed(() => this.state.error() ?? this.mapError());
   readonly layerRows = this.state.layerRows;
   readonly layersLoad = this.state.layersLoad;
-  readonly projectSource = this.state.projectSource;
-  /** Short provider names; the full attribution texts stay in the tooltip. */
-  readonly attributionLabel = computed(() => shortAttribution(this.attributions()));
+  /** Notices and sources gathered in one bar; map attributions live there too. */
+  readonly notices = computed(() => {
+    const project = this.state.project();
+    return project ? noticeSections(project, this.state.layers(), this.attributions()) : [];
+  });
   private overlaysGeneration = 0;
 
   constructor() {
