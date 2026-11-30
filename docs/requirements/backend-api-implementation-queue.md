@@ -11,7 +11,7 @@ schemas; do not invent or duplicate methods, paths, or payloads here.
 | --- | --- | --- | --- |
 
 The frontend currently exercises a provisional interactive project/search/map
-slice against the simulator. The [provisional OpenAPI](../architecture/contracts/interactive-v1.openapi.yaml)
+slice, including saved-project evidence layers, against the simulator. The [provisional OpenAPI](../architecture/contracts/interactive-v1.openapi.yaml)
 and [provider integration handoff](../architecture/public-api-integration.md)
 are available for owner-backend implementation and review. They are not recorded
 as an accepted production slice until contract acceptance. Source integration,

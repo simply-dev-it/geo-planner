@@ -103,19 +103,29 @@ export function createSyntheticMapTile(column: number, row: number): Buffer {
 }
 
 export function encodeRgbTile(pixels: Buffer): Buffer {
-  if (pixels.length !== TILE_SIZE * TILE_SIZE * CHANNELS) throw new Error('Invalid RGB tile size');
-  const scanlines = Buffer.alloc((TILE_SIZE * CHANNELS + 1) * TILE_SIZE);
+  return encodeTile(pixels, CHANNELS);
+}
+
+/** Encodes a 256 × 256 RGBA tile; alpha 0 marks pixels outside coverage. */
+export function encodeRgbaTile(pixels: Buffer): Buffer {
+  return encodeTile(pixels, 4);
+}
+
+function encodeTile(pixels: Buffer, channels: 3 | 4): Buffer {
+  if (pixels.length !== TILE_SIZE * TILE_SIZE * channels) throw new Error('Invalid tile size');
+  const stride = TILE_SIZE * channels;
+  const scanlines = Buffer.alloc((stride + 1) * TILE_SIZE);
   for (let y = 0; y < TILE_SIZE; y += 1) {
-    const scanline = y * (TILE_SIZE * CHANNELS + 1);
+    const scanline = y * (stride + 1);
     scanlines[scanline] = 0;
-    pixels.copy(scanlines, scanline + 1, y * TILE_SIZE * CHANNELS, (y + 1) * TILE_SIZE * CHANNELS);
+    pixels.copy(scanlines, scanline + 1, y * stride, (y + 1) * stride);
   }
 
   const header = Buffer.alloc(13);
   header.writeUInt32BE(TILE_SIZE, 0);
   header.writeUInt32BE(TILE_SIZE, 4);
   header[8] = 8;
-  header[9] = 2;
+  header[9] = channels === 4 ? 6 : 2;
 
   return Buffer.concat([
     PNG_SIGNATURE,

@@ -1,8 +1,8 @@
 {
   "capturedAt": "2026-11-19T14:19:34.297963+00:00",
   "byteBudget": 2097152,
-  "responseBytes": 89483,
-  "scope": "Three nearby localities; at most 5 streets, 5 parcels and 2 explicit house-number probes per locality; no bulk imagery or registry acquisition.",
+  "responseBytes": 93523,
+  "scope": "Three nearby localities; at most 5 streets, 5 parcels and 2 explicit house-number probes per locality, plus the owner-requested Wydymaj street and two house numbers in Ciężkowice; no bulk imagery or registry acquisition.",
   "limitations": [
     "Frozen bounded responses, not complete locality or cadastral coverage.",
     "Source response dates and field DATA do not establish legal/survey currency.",
@@ -2739,6 +2739,185 @@
         ]
       ],
       "source": "CAPTURED_GUGIK_PRG"
+    },
+    {
+      "id": "prg-9bdb20567f201e0caaadda38",
+      "streetId": "28615",
+      "localityId": "0815239",
+      "regionId": "12",
+      "label": "Wydymaj",
+      "contextLabel": "Ciężkowice",
+      "center": [
+        642423.655,
+        213902.445
+      ],
+      "extent": [
+        642272.38,
+        213861.25,
+        642574.93,
+        213943.64
+      ],
+      "paths": [
+        [
+          [
+            642272.38,
+            213907.66
+          ],
+          [
+            642280.24,
+            213913.94
+          ],
+          [
+            642282.63,
+            213917.37
+          ],
+          [
+            642284.41,
+            213921.95
+          ],
+          [
+            642287.38,
+            213931.24
+          ],
+          [
+            642289.68,
+            213938.32
+          ],
+          [
+            642291.38,
+            213940.56
+          ],
+          [
+            642294.11,
+            213942.24
+          ],
+          [
+            642297.29,
+            213943.64
+          ],
+          [
+            642300.36,
+            213943.58
+          ],
+          [
+            642304.95,
+            213941.65
+          ],
+          [
+            642310.73,
+            213938.88
+          ],
+          [
+            642316.64,
+            213936.41
+          ],
+          [
+            642324.89,
+            213934.29
+          ],
+          [
+            642334.19,
+            213931.03
+          ],
+          [
+            642342.16,
+            213928.17
+          ],
+          [
+            642357.71,
+            213920.98
+          ],
+          [
+            642367.2,
+            213916.4
+          ],
+          [
+            642376.66,
+            213912.56
+          ],
+          [
+            642387.6,
+            213908.17
+          ],
+          [
+            642397.95,
+            213904.06
+          ],
+          [
+            642410.42,
+            213897.08
+          ],
+          [
+            642422.03,
+            213889.49
+          ],
+          [
+            642435.4,
+            213881.51
+          ],
+          [
+            642451.71,
+            213873.17
+          ],
+          [
+            642466.38,
+            213865.96
+          ],
+          [
+            642473.32,
+            213863.51
+          ],
+          [
+            642476.7,
+            213862.87
+          ],
+          [
+            642483.17,
+            213861.58
+          ],
+          [
+            642487.13,
+            213861.25
+          ],
+          [
+            642489.88,
+            213862.34
+          ],
+          [
+            642491.72,
+            213864.73
+          ],
+          [
+            642494.48,
+            213876.36
+          ],
+          [
+            642499.8,
+            213896.25
+          ],
+          [
+            642505.5,
+            213918.19
+          ],
+          [
+            642507.16,
+            213921.74
+          ],
+          [
+            642509.64,
+            213922.1
+          ],
+          [
+            642520.76,
+            213916.4
+          ],
+          [
+            642574.93,
+            213892.54
+          ]
+        ]
+      ],
+      "source": "CAPTURED_GUGIK_PRG"
     }
   ],
   "addresses": [
@@ -2802,6 +2981,48 @@
         220815.22,
         640867.0,
         221015.22
+      ],
+      "source": "CAPTURED_GUGIK_UUG"
+    },
+    {
+      "id": "uug-0815239-28615-21B",
+      "streetId": "28615",
+      "localityId": "0815239",
+      "regionId": "12",
+      "label": "Ciężkowice, Wydymaj 21B",
+      "houseNumber": "21B",
+      "streetName": "Wydymaj",
+      "contextLabel": "Ciężkowice",
+      "center": [
+        642584.04,
+        213790.93
+      ],
+      "extent": [
+        642484.04,
+        213690.93,
+        642684.04,
+        213890.93
+      ],
+      "source": "CAPTURED_GUGIK_UUG"
+    },
+    {
+      "id": "uug-0815239-28615-21C",
+      "streetId": "28615",
+      "localityId": "0815239",
+      "regionId": "12",
+      "label": "Ciężkowice, Wydymaj 21C",
+      "houseNumber": "21C",
+      "streetName": "Wydymaj",
+      "contextLabel": "Ciężkowice",
+      "center": [
+        642660.47,
+        213791.82
+      ],
+      "extent": [
+        642560.47,
+        213691.82,
+        642760.47,
+        213891.82
       ],
       "source": "CAPTURED_GUGIK_UUG"
     }
@@ -6002,7 +6223,8 @@
       "status": 200,
       "contentType": "application/json;",
       "bytes": 5906,
-      "sha256": "d46bd4724527347a5c08496ed11d15770d02e7e15b4fd4d29f8bb0282d6bab07"
+      "sha256": "d46bd4724527347a5c08496ed11d15770d02e7e15b4fd4d29f8bb0282d6bab07",
+      "reused": true
     },
     {
       "name": "ciezkowice-known-address",
@@ -6010,7 +6232,8 @@
       "status": 200,
       "contentType": "application/json;",
       "bytes": 583,
-      "sha256": "05e694cf9a551c2c250461517ec3be5020e25b06028d11ab8ab64c6194f25c62"
+      "sha256": "05e694cf9a551c2c250461517ec3be5020e25b06028d11ab8ab64c6194f25c62",
+      "reused": true
     },
     {
       "name": "bobowa-locality",
@@ -6072,7 +6295,8 @@
       "status": 200,
       "contentType": "application/gml+xml; version=3.2",
       "bytes": 13738,
-      "sha256": "7c34ab21bb2db79091655d653e16f3af57e89d6932d38b9f0030b63d0f5d9fb2"
+      "sha256": "7c34ab21bb2db79091655d653e16f3af57e89d6932d38b9f0030b63d0f5d9fb2",
+      "reused": true
     },
     {
       "name": "gromnik-parcels",
@@ -6080,7 +6304,8 @@
       "status": 200,
       "contentType": "application/json",
       "bytes": 9792,
-      "sha256": "209b3ea9b2308ba408bcf6c3004b34ff6769a8160428cdb33f95382873b91264"
+      "sha256": "209b3ea9b2308ba408bcf6c3004b34ff6769a8160428cdb33f95382873b91264",
+      "reused": true
     },
     {
       "name": "gromnik-uldk-example",
@@ -6088,7 +6313,8 @@
       "status": 200,
       "contentType": "text/plain; charset=UTF-8",
       "bytes": 2566,
-      "sha256": "47f86e19371969fd4597b0135c7ee92a8c2755cb2cd1390a1349a1732ce38dad"
+      "sha256": "47f86e19371969fd4597b0135c7ee92a8c2755cb2cd1390a1349a1732ce38dad",
+      "reused": true
     },
     {
       "name": "gromnik-address-10898",
@@ -6096,7 +6322,8 @@
       "status": 200,
       "contentType": "application/json;",
       "bytes": 197,
-      "sha256": "a60d1f50d487ec39d79f77a3cce37d1c471264e61df8825a48faa5ca954c3232"
+      "sha256": "a60d1f50d487ec39d79f77a3cce37d1c471264e61df8825a48faa5ca954c3232",
+      "reused": true
     },
     {
       "name": "gromnik-address-24454",
@@ -6104,7 +6331,38 @@
       "status": 200,
       "contentType": "application/json;",
       "bytes": 548,
-      "sha256": "b84eb911e8c17e849452ccc27f504360b1fbc5bbbb1adbe28a36efe3cd9568ab"
+      "sha256": "b84eb911e8c17e849452ccc27f504360b1fbc5bbbb1adbe28a36efe3cd9568ab",
+      "reused": true
+    },
+    {
+      "name": "ciezkowice-street-wydymaj",
+      "url": "https://mapy.geoportal.gov.pl/wss/ext/wfs/KrajowaIntegracjaNumeracjiAdresowej?service=WFS&version=2.0.0&request=GetFeature&typeNames=adresyUlice%3AA08_Ulice&count=5&filter=%3Cfes%3AFilter+xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes%3AAnd%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3EID_MIEJSCOWOSCI%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E0815239%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3Cfes%3APropertyIsEqualTo%3E%3Cfes%3AValueReference%3ENAZWA_ULICY%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3EWydymaj%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsEqualTo%3E%3C%2Ffes%3AAnd%3E%3C%2Ffes%3AFilter%3E&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "status": 200,
+      "contentType": "application/gml+xml; version=3.2",
+      "bytes": 2878,
+      "sha256": "b088220406518973e0000b7151786e65f2f400a16e2adcbc8b23c07db2153680",
+      "reused": true,
+      "fetchedAt": "2026-11-29T19:41:28.146351+00:00"
+    },
+    {
+      "name": "ciezkowice-address-wydymaj-21b",
+      "url": "https://services.gugik.gov.pl/uug/?request=GetAddress&address=Ci%C4%99%C5%BCkowice%2C+Wydymaj+21B&exact_number=1",
+      "status": 200,
+      "contentType": "application/json;",
+      "bytes": 580,
+      "sha256": "baf786e4ec42c48cb4a4b96b2594036e49d7be94de3aa3a1610ea02d397916a4",
+      "reused": true,
+      "fetchedAt": "2026-11-29T19:41:28.372558+00:00"
+    },
+    {
+      "name": "ciezkowice-address-wydymaj-21c",
+      "url": "https://services.gugik.gov.pl/uug/?request=GetAddress&address=Ci%C4%99%C5%BCkowice%2C+Wydymaj+21C&exact_number=1",
+      "status": 200,
+      "contentType": "application/json;",
+      "bytes": 582,
+      "sha256": "19f90e9bc0b158d3f1506804709b02c13fac5b30f592bea2a41ccbc4a5c28a80",
+      "reused": true,
+      "fetchedAt": "2026-11-29T19:41:28.574048+00:00"
     }
   ]
 }

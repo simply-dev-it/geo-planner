@@ -3,6 +3,7 @@ README.md
 api.base.service.ts
 api.module.ts
 api/api.ts
+api/layers.service.ts
 api/map.service.ts
 api/projects.service.ts
 api/search.service.ts
@@ -11,7 +12,11 @@ encoder.ts
 git_push.sh
 index.ts
 model/createProjectRequest.ts
+model/evidenceLayerId.ts
 model/identifierSelector.ts
+model/layerProvenance.ts
+model/layerReadiness.ts
+model/layerVisibilityRequest.ts
 model/models.ts
 model/parcelCandidate.ts
 model/parcelIntersectionRequest.ts
@@ -26,6 +31,8 @@ model/previewWarning.ts
 model/problem.ts
 model/problemFieldErrorsInner.ts
 model/project.ts
+model/projectLayer.ts
+model/projectLayers.ts
 model/provenance.ts
 model/resolvedParcel.ts
 model/searchCandidate.ts

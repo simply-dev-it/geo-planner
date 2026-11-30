@@ -58,7 +58,7 @@ test('archived parcel lookup preserves source identity, holes and qualified inco
   );
   assert.ok((found.body['candidates'] as unknown[]).length > 0);
 });
-test('archived orthophoto is served in the product tile grid without live provider access', () => {
+test('captured BDOT10k base map is served in the product tile grid without live provider access', () => {
   const z = 14,
     span = 3000000 / 2 ** z,
     x = Math.floor((CIEZKOWICE_CENTER[0] + 1000000) / span),
@@ -70,13 +70,10 @@ test('archived orthophoto is served in the product tile grid without live provid
   );
   assert.equal(response.status, 200);
   assert.equal(response.contentType, 'image/png');
-  assert.equal(
-    response.headers?.['x-simulator-fixture'],
-    'archived-ciezkowice-orthophoto-256px-png',
-  );
-  assert.equal(
-    response.headers?.['x-map-attribution'],
-    'Archived GUGiK ORTO snapshot; source date unknown; indicative only.',
+  assert.equal(response.headers?.['x-simulator-fixture'], 'captured-bdot10k-basemap-256px-png');
+  assert.match(
+    String(response.headers?.['x-map-attribution']),
+    /^GUGiK BDOT10k\/BDOO WMTS; one-off capture 2026-11-29/,
   );
   assert.ok(response.rawBody && response.rawBody.length > 1000);
   assert.equal(response.rawBody?.readUInt32BE(16), 256);

@@ -195,3 +195,57 @@ export interface SearchOptions {
   limit?: number;
   cursor?: string;
 }
+
+/** Server-owned evidence layer identifiers in fixed bottom-to-top render order. */
+export const EVIDENCE_LAYER_IDS = [
+  'ortho',
+  'planning-zones',
+  'ouz',
+  'egib',
+  'land-classes',
+  'addresses',
+  'power',
+  'water',
+  'sewer',
+  'parcels',
+] as const;
+export type EvidenceLayerId = (typeof EVIDENCE_LAYER_IDS)[number];
+
+export const LAYER_READINESS = [
+  'ready',
+  'stale',
+  'pending',
+  'no_coverage',
+  'failed',
+  'unavailable',
+] as const;
+export type LayerReadiness = (typeof LAYER_READINESS)[number];
+
+export interface LayerProvenance {
+  provider: string;
+  dataset: string;
+  sourceDataDate: string | null;
+  acquiredAt: string | null;
+  crs: 'EPSG:2180';
+  extent: Bounds | null;
+  attribution: string | null;
+  /** Artifact ground sample distance in metres per pixel; null for vectors. */
+  resolution: number | null;
+}
+
+export interface ProjectLayer {
+  id: EvidenceLayerId;
+  label: string;
+  kind: 'raster' | 'project-parcels';
+  visible: boolean;
+  defaultVisible: boolean;
+  readiness: LayerReadiness;
+  statusDetail: string | null;
+  provenance: LayerProvenance;
+  warnings: string[];
+}
+
+export interface ProjectLayers {
+  projectId: string;
+  layers: ProjectLayer[];
+}

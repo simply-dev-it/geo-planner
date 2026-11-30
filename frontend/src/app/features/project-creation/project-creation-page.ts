@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
 import { ParcelList, SearchPanel, WorkflowSteps, MapTools } from 'ui';
+import { shortAttribution } from '../../core/map/attribution';
 import { AoiMapAdapter } from './aoi-map-adapter';
 import { ProjectCreationState } from './project-creation-state';
 @Component({
@@ -30,6 +31,8 @@ export class ProjectCreationPage implements AfterViewInit, OnDestroy {
   readonly drawing = signal(false);
   readonly sourceOpen = signal(false);
   readonly attributions = signal<readonly string[]>([]);
+  /** Short provider names; the full attribution texts stay in the tooltip. */
+  readonly attributionLabel = computed(() => shortAttribution(this.attributions()));
   readonly previewWarnings = computed(() => this.state.preview()?.warnings.length ?? 0);
   constructor() {
     effect(() => {

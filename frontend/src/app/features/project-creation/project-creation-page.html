@@ -251,7 +251,9 @@
       </div>
     }
     @if (attributions().length) {
-      <p class="map-attribution">Podkład: {{ attributions().join(' · ') }}</p>
+      <p class="map-attribution" [attr.title]="attributions().join('\n')">
+        © {{ attributionLabel() }}
+      </p>
     }
     <button
       class="map-source"

@@ -144,6 +144,14 @@ Saved projects open as a map with a compact title and
 optional source details. The saved view clips tile/vector layers to the project
 rectangle and constrains its OpenLayers View pan/zoom to that extent. It loads
 tiles on read, not a persisted immutable source image.
+The saved view also loads the project's evidence-layer list after the project.
+`ProjectDetailState` owns layer readiness, per-layer command/busy/error state and
+client-observed imagery failures; the `LayerPanel` UI primitive receives rows
+and emits visibility intent only. Visibility is persisted per project through
+the API and applied after confirmation. The map adapter adds one clipped tile
+overlay per ready or stale raster layer, between the base map and parcel
+vectors, and reports tile failures per layer. Overlay tiles use project-scoped
+product-grid paths built from IDs, never server-supplied URLs.
 
 An independent debounced/cancellable viewport stream reuses bounded parcel
 intersection reads for faint outlines before selection (maximum 2 × 2 km and

@@ -1,3 +1,9 @@
+import {
+  EVIDENCE_LAYER_IDS,
+  LAYER_READINESS,
+  type ProjectLayer,
+  type ProjectLayers,
+} from '../facade/models';
 import type {
   SearchFilters,
   ParcelResolveResult,
@@ -318,4 +324,54 @@ export function isSearchFilters(value: unknown): value is SearchFilters {
     v['label'].length <= 256 &&
     optional(v['regionId'], id);
   return object(value) && array(value['regions'], filter, 100);
+}
+
+const boundedText = (max: number) => (value: unknown) => text(value) && value.length <= max;
+const timestamp = (value: unknown): boolean =>
+  value === null || (text(value) && !Number.isNaN(Date.parse(value)));
+
+function layerProvenance(value: unknown): boolean {
+  return (
+    object(value) &&
+    boundedText(120)(value['provider']) &&
+    boundedText(200)(value['dataset']) &&
+    date(value['sourceDataDate']) &&
+    timestamp(value['acquiredAt']) &&
+    value['crs'] === 'EPSG:2180' &&
+    nullable(value['extent'], bounds) &&
+    nullable(value['attribution'], boundedText(300)) &&
+    nullable(
+      value['resolution'],
+      (r: unknown) => typeof r === 'number' && Number.isFinite(r) && r > 0 && r <= 100,
+    )
+  );
+}
+
+export function isProjectLayer(value: unknown): value is ProjectLayer {
+  return (
+    object(value) &&
+    oneOf(value['id'], EVIDENCE_LAYER_IDS) &&
+    text(value['label']) &&
+    value['label'].length > 0 &&
+    value['label'].length <= 120 &&
+    oneOf(value['kind'], ['raster', 'project-parcels']) &&
+    typeof value['visible'] === 'boolean' &&
+    typeof value['defaultVisible'] === 'boolean' &&
+    oneOf(value['readiness'], LAYER_READINESS) &&
+    nullable(value['statusDetail'], boundedText(300)) &&
+    layerProvenance(value['provenance']) &&
+    array(value['warnings'], boundedText(300), 10)
+  );
+}
+
+export function isProjectLayers(value: unknown): value is ProjectLayers {
+  if (
+    !object(value) ||
+    !text(value['projectId']) ||
+    !array(value['layers'], isProjectLayer, 32) ||
+    (value['layers'] as unknown[]).length === 0
+  )
+    return false;
+  const ids = (value['layers'] as ProjectLayer[]).map((layer) => layer.id);
+  return new Set(ids).size === ids.length;
 }

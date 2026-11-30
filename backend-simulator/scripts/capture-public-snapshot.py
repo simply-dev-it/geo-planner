@@ -14,6 +14,7 @@ DEST.mkdir(parents=True, exist_ok=True)
 LIMIT = 2 * 1024 * 1024
 consumed = 0
 manifest = []
+previous_requests_ref = {}
 def project(coordinates, source='EPSG:2180', target='EPSG:3857'):
     response = subprocess.run(['mise','exec','--','node',str(ROOT/'backend-simulator/scripts/project-snapshot-coordinates.mjs')],input=json.dumps(dict(coordinates=coordinates,**{'from':source,'to':target})),text=True,capture_output=True,check=True,cwd=ROOT)
     return json.loads(response.stdout)
@@ -24,7 +25,9 @@ def fetch(name, base, params):
     cached = DEST/(name+'.response')
     if cached.exists():
         data=cached.read_bytes();consumed+=len(data)
-        record.update(status=200,contentType=None,bytes=len(data),sha256=hashlib.sha256(data).hexdigest(),reused=True)
+        previous_record=previous_requests_ref.get(name,{})
+        record.update(status=previous_record.get('status',200),contentType=previous_record.get('contentType'),bytes=len(data),sha256=hashlib.sha256(data).hexdigest(),reused=True)
+        if previous_record.get('fetchedAt'):record['fetchedAt']=previous_record['fetchedAt']
         manifest.append(record);return data
     try:
         with urllib.request.urlopen(url, timeout=15) as response:
@@ -32,7 +35,7 @@ def fetch(name, base, params):
             if len(data)>min(512*1024,LIMIT-consumed):
                 raise ValueError('Response exceeded the explicit capture budget')
             consumed += len(data)
-            record.update(status=response.status,contentType=response.headers.get('Content-Type'),bytes=len(data),sha256=hashlib.sha256(data).hexdigest())
+            record.update(status=response.status,contentType=response.headers.get('Content-Type'),bytes=len(data),sha256=hashlib.sha256(data).hexdigest(),fetchedAt=datetime.datetime.now(datetime.timezone.utc).isoformat())
         (DEST/(name+'.response')).write_bytes(data)
         manifest.append(record)
         return data
@@ -41,7 +44,38 @@ def fetch(name, base, params):
 UUG='https://services.gugik.gov.pl/uug/'
 STREETS='https://mapy.geoportal.gov.pl/wss/ext/wfs/KrajowaIntegracjaNumeracjiAdresowej'
 PARCELS='https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza'
+previous_snapshot=json.loads((DEST/'snapshot.json').read_text()) if (DEST/'snapshot.json').exists() else {}
+previous_requests_ref.update({r['name']:r for r in previous_snapshot.get('requests',[])})
 ns={'wfs':'http://www.opengis.net/wfs/2.0','ms':'http://mapserver.gis.umn.edu/mapserver','gml':'http://www.opengis.net/gml/3.2'}
+def parse_streets(raw,simc,name,x,y):
+    found=[]
+    if not raw:return found
+    xml=ET.fromstring(raw)
+    for member in xml.findall('{http://www.opengis.net/wfs/2.0}member'):
+        feature=list(member)[0]
+        props={child.tag.split('}')[-1]:(child.text or '').strip() for child in feature}
+        street_name=props.get('NAZWA_ULICY');ulic=props.get('ID_ULICY')
+        if not street_name or not ulic:continue
+        paths=[]
+        for pos in feature.findall('.//{http://www.opengis.net/gml/3.2}posList'):
+            values=list(map(float,(pos.text or '').split()))
+            if len(values)%2:raise ValueError('Unexpected GML coordinate dimensions')
+            paths.append([[values[i+1],values[i]] for i in range(0,len(values),2)])
+        points=[p for path in paths for p in path]
+        if not points:continue
+        if max(abs(p[0]-x)+abs(p[1]-y) for p in points)>30000:raise ValueError('Street axis normalization mismatch')
+        extent=[min(p[0] for p in points),min(p[1] for p in points),max(p[0] for p in points),max(p[1] for p in points)]
+        found.append(dict(id='prg-'+hashlib.sha256((props.get('ID_IIP') or simc+'-'+ulic).encode()).hexdigest()[:24],streetId=ulic,localityId=simc,regionId='12',label=street_name,contextLabel=name,center=[(extent[0]+extent[2])/2,(extent[1]+extent[3])/2],extent=extent,paths=paths,source='CAPTURED_GUGIK_PRG'))
+    return found
+def address_rows(raw,simc,ulic,number,name):
+    if not raw:return []
+    data=json.loads(raw)
+    rows=[]
+    for row in (data.get('results') or {}).values():
+        if row.get('simc')!=simc or row.get('ulic')!=ulic or str(row.get('number')).upper()!=number.upper():continue
+        px,py=float(row['x']),float(row['y'])
+        rows.append(dict(id='uug-'+simc+'-'+row['ulic']+'-'+str(row['number']),streetId=row['ulic'],localityId=simc,regionId='12',label=f"{name}, {row['street']} {row['number']}",houseNumber=str(row['number']),streetName=row['street'],contextLabel=name,center=[px,py],extent=[px-100,py-100,px+100,py+100],source='CAPTURED_GUGIK_UUG'))
+    return rows
 locations=[];streets=[];addresses=[];parcels=[]
 for name in ['Ciężkowice','Bobowa','Gromnik']:
     key={'Ciężkowice':'ciezkowice','Bobowa':'bobowa','Gromnik':'gromnik'}[name]
@@ -58,25 +92,8 @@ for name in ['Ciężkowice','Bobowa','Gromnik']:
         locations.append(dict(id=row['simc'],label=row['city'],regionId=str(row['teryt'])[:2],precinct='source-dependent',center=[px,py],source='CAPTURED_GUGIK_UUG',contextLabel=row.get('jednostka','').strip('{}').replace(',', ' · '),extent=[px-400,py-400,px+400,py+400],teryt=row['teryt'],detailedCapture=row['simc']==simc))
     filt=f'<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:PropertyIsEqualTo><fes:ValueReference>ID_MIEJSCOWOSCI</fes:ValueReference><fes:Literal>{simc}</fes:Literal></fes:PropertyIsEqualTo></fes:Filter>'
     raw=fetch(key+'-streets',STREETS,dict(service='WFS',version='2.0.0',request='GetFeature',typeNames='adresyUlice:A08_Ulice',count=5,sortBy='ID_IIP',filter=filt,srsName='urn:ogc:def:crs:EPSG::2180'))
-    city_streets=[]
-    if raw:
-        xml=ET.fromstring(raw)
-        for member in xml.findall('{http://www.opengis.net/wfs/2.0}member'):
-            feature=list(member)[0]
-            props={child.tag.split('}')[-1]:(child.text or '').strip() for child in feature}
-            street_name=props.get('NAZWA_ULICY');ulic=props.get('ID_ULICY')
-            if not street_name or not ulic:continue
-            paths=[]
-            for pos in feature.findall('.//{http://www.opengis.net/gml/3.2}posList'):
-                values=list(map(float,(pos.text or '').split()))
-                if len(values)%2:raise ValueError('Unexpected GML coordinate dimensions')
-                paths.append([[values[i+1],values[i]] for i in range(0,len(values),2)])
-            points=[p for path in paths for p in path]
-            if not points:continue
-            if max(abs(p[0]-x)+abs(p[1]-y) for p in points)>30000:raise ValueError('Street axis normalization mismatch')
-            extent=[min(p[0] for p in points),min(p[1] for p in points),max(p[0] for p in points),max(p[1] for p in points)]
-            record=dict(id='prg-'+hashlib.sha256((props.get('ID_IIP') or simc+'-'+ulic).encode()).hexdigest()[:24],streetId=ulic,localityId=simc,regionId='12',label=street_name,contextLabel=name,center=[(extent[0]+extent[2])/2,(extent[1]+extent[3])/2],extent=extent,paths=paths,source='CAPTURED_GUGIK_PRG')
-            streets.append(record);city_streets.append(record)
+    city_streets=parse_streets(raw,simc,name,x,y)
+    streets.extend(city_streets)
     corners=project([[x-150,y-150],[x+150,y+150]])
     bbox=','.join(str(v) for p in corners for v in p)+',EPSG:3857'
     raw=fetch(key+'-parcels',PARCELS,dict(service='WFS',version='2.0.0',request='GetFeature',typeNames='ms:dzialki',count=5,outputFormat='application/json',srsName='EPSG:3857',bbox=bbox))
@@ -128,6 +145,20 @@ for name in ['Ciężkowice','Bobowa','Gromnik']:
                     if row.get('simc')!=simc or row.get('ulic')!=street['streetId'] or str(row.get('number'))!=number:continue
                     px,py=float(row['x']),float(row['y'])
                     addresses.append(dict(id='uug-'+simc+'-'+row['ulic']+'-'+number,streetId=row['ulic'],localityId=simc,regionId='12',label=f"{name}, {row['street']} {number}",houseNumber=number,streetName=row['street'],contextLabel=name,center=[px,py],extent=[px-100,py-100,px+100,py+100],source='CAPTURED_GUGIK_UUG'))
-output=dict(capturedAt=datetime.datetime.now(datetime.timezone.utc).isoformat(),byteBudget=LIMIT,responseBytes=consumed,scope='Three nearby localities; at most 5 streets, 5 parcels and 2 explicit house-number probes per locality; no bulk imagery or registry acquisition.',limitations=['Frozen bounded responses, not complete locality or cadastral coverage.','Source response dates and field DATA do not establish legal/survey currency.','Live fuzzy matching, source availability and rate limits are not reproduced.'],localities=locations,streets=streets,addresses=addresses,parcels=parcels,requests=manifest)
+# Owner-requested supplement (2026-11-29): the street shown on the captured Ciężkowice
+# evidence map, with house numbers visible in the captured KINA address layer.
+ciezkowice=next(l for l in locations if l['label']=='Ciężkowice' and l['detailedCapture'])
+filt=('<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:And>'
+      f'<fes:PropertyIsEqualTo><fes:ValueReference>ID_MIEJSCOWOSCI</fes:ValueReference><fes:Literal>{ciezkowice["id"]}</fes:Literal></fes:PropertyIsEqualTo>'
+      '<fes:PropertyIsEqualTo><fes:ValueReference>NAZWA_ULICY</fes:ValueReference><fes:Literal>Wydymaj</fes:Literal></fes:PropertyIsEqualTo>'
+      '</fes:And></fes:Filter>')
+raw=fetch('ciezkowice-street-wydymaj',STREETS,dict(service='WFS',version='2.0.0',request='GetFeature',typeNames='adresyUlice:A08_Ulice',count=5,filter=filt,srsName='urn:ogc:def:crs:EPSG::2180'))
+wydymaj=parse_streets(raw,ciezkowice['id'],'Ciężkowice',*ciezkowice['center'])
+streets.extend(wydymaj)
+for street in wydymaj[:1]:
+    for number in ['21B','21C']:
+        raw=fetch('ciezkowice-address-wydymaj-'+number.lower(),UUG,dict(request='GetAddress',address=f"Ciężkowice, {street['label']} {number}",exact_number=1))
+        addresses.extend(address_rows(raw,ciezkowice['id'],street['streetId'],number,'Ciężkowice'))
+output=dict(capturedAt=previous_snapshot.get('capturedAt') or datetime.datetime.now(datetime.timezone.utc).isoformat(),byteBudget=LIMIT,responseBytes=consumed,scope='Three nearby localities; at most 5 streets, 5 parcels and 2 explicit house-number probes per locality, plus the owner-requested Wydymaj street and two house numbers in Ciężkowice; no bulk imagery or registry acquisition.',limitations=['Frozen bounded responses, not complete locality or cadastral coverage.','Source response dates and field DATA do not establish legal/survey currency.','Live fuzzy matching, source availability and rate limits are not reproduced.'],localities=locations,streets=streets,addresses=addresses,parcels=parcels,requests=manifest)
 (DEST/'snapshot.json').write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n')
 print(json.dumps(dict(responseBytes=consumed,localities=len(locations),streets=len(streets),addresses=len(addresses),parcels=len(parcels),errors=[r for r in manifest if 'error' in r]),ensure_ascii=False,indent=2))
