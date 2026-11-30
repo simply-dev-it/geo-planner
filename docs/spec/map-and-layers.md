@@ -179,6 +179,8 @@ them. Side lengths and margins are EPSG:2180 grid distances.
   belong to the parcel inside them, and parcels that are not drawn cannot be hit.
   Labels of parcels drawn very small, or whose label point lies outside the
   project, are omitted; the list remains.
+- A number that repeats in the lists also shows its location, or the full
+  identifier when the location repeats too.
 - Details separate **Dane źródłowe** (location, full identifier, source, data
   date, when it was read) from **Wyliczone z geometrii** (indicative area) and
   state whether it is a project parcel or a neighbour. Missing values are shown

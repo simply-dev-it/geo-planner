@@ -1,4 +1,4 @@
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect, test as base, type Locator, type Page } from '@playwright/test';
 const origin = `http://127.0.0.1:${process.env['PLAYWRIGHT_FRONTEND_PORT'] ?? '4200'}`;
 const test = base.extend<{ localOnly: void }>({
   localOnly: [
@@ -17,6 +17,11 @@ const test = base.extend<{ localOnly: void }>({
     { auto: true },
   ],
 });
+async function boxOf(locator: Locator) {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error('Element has no layout box');
+  return box;
+}
 async function submit(page: Page, label: string, value: string) {
   const input = page.getByRole('searchbox', { name: label, exact: true });
   await input.fill(value);
@@ -517,20 +522,20 @@ test('saved map lists evidence layers with readiness and persists visibility cho
   await expect(layersToggle).toHaveAttribute('aria-expanded', 'false');
   await expect.poll(async () => (await layerCard.boundingBox())!.height).toBeLessThan(60);
   // Panels keep the same distance to both edges; zoom is at the top, beside the left panel.
-  const layersBox = (await layerCard.boundingBox())!;
-  const viewport = page.viewportSize()!;
-  expect((await page.locator('.title-card').boundingBox())!.x).toBe(
-    viewport.width - layersBox.x - layersBox.width,
+  const layersBox = await boxOf(layerCard);
+  const viewportWidth = page.viewportSize()?.width ?? 0;
+  expect((await boxOf(page.locator('.title-card'))).x).toBe(
+    viewportWidth - layersBox.x - layersBox.width,
   );
   const zoomIn = page.getByTitle('Zoom in', { exact: true });
-  const zoomBox = (await zoomIn.boundingBox())!;
-  const titleBox = (await page.locator('.title-card').boundingBox())!;
+  const zoomBox = await boxOf(zoomIn);
+  const titleBox = await boxOf(page.locator('.title-card'));
   expect(zoomBox.x).toBeGreaterThan(titleBox.x + titleBox.width);
   expect(zoomBox.x).toBeLessThan(titleBox.x + titleBox.width + 20);
   expect(Math.abs(zoomBox.y - titleBox.y)).toBeLessThan(5);
   // Every panel — title card, layers and sources — shares one width.
   for (const selector of ['.layer-card', '.source-card', '.title-card'])
-    expect((await page.locator(selector).boundingBox())!.width).toBe(openWidth);
+    expect((await boxOf(page.locator(selector))).width).toBe(openWidth);
   await page.screenshot({ path: 'test-results/layers-collapsed.png', animations: 'disabled' });
   await layersToggle.click();
   await page.screenshot({ path: 'test-results/layers-desktop.png', animations: 'disabled' });
@@ -658,9 +663,7 @@ test('inspects project and neighbouring parcels from the map, labels and lists',
   await expect(details).toHaveCount(0);
 
   // The map click lands beside the label of 1095/1, inside its geometry.
-  const box = (await page
-    .getByRole('button', { name: 'Działka 1095/1', exact: true })
-    .boundingBox())!;
+  const box = await boxOf(page.getByRole('button', { name: 'Działka 1095/1', exact: true }));
   await page.mouse.click(box.x + box.width / 2, box.y + box.height + 8);
   await expect(details).toContainText('Działka 1095/1');
   await expect(details).toContainText('Wyliczone z geometrii');
@@ -685,10 +688,10 @@ test('inspects project and neighbouring parcels from the map, labels and lists',
   // A new layout frames the whole project again, between the title card and the sheet.
   await page.waitForLoadState('networkidle');
   await page.screenshot({ path: 'test-results/parcels-mobile-framed.png', animations: 'disabled' });
-  const sheetTop = (await page.locator('.parcel-card').boundingBox())!.y;
-  const zoomOut = (await page.getByTitle('Zoom out', { exact: true }).boundingBox())!;
+  const sheetTop = (await boxOf(page.locator('.parcel-card'))).y;
+  const zoomOut = await boxOf(page.getByTitle('Zoom out', { exact: true }));
   expect(zoomOut.x + zoomOut.width).toBeLessThanOrEqual(
-    (await page.locator('.title-card').boundingBox())!.x,
+    (await boxOf(page.locator('.title-card'))).x,
   );
   expect(sheetTop).toBeGreaterThan(844 / 2);
   await page.locator('gp-layer-panel').getByRole('button', { name: 'Warstwy' }).click();

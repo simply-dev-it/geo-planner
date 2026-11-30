@@ -1,5 +1,6 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { Project, Provenance, ResolvedParcel } from 'geo-planner-api';
+import { ParcelRow } from 'ui';
 import { Subscription } from 'rxjs';
 
 import { PROJECT_API } from '../../core/project-api/project-api';
@@ -38,8 +39,9 @@ export class ParcelInspectionState {
         : [],
     ),
   );
-  readonly rows = computed(() => this.parcels().map(row));
-  readonly neighbourRows = computed(() => this._neighbours().map(row));
+  private readonly allRows = computed(() => parcelRows([...this.parcels(), ...this._neighbours()]));
+  readonly rows = computed(() => this.allRows().slice(0, this.parcels().length));
+  readonly neighbourRows = computed(() => this.allRows().slice(this.parcels().length));
   readonly notice = computed(() => neighbourNotice(this._load(), this._neighbours().length));
   private readonly selectedParcel = computed<InspectedParcel | null>(() => {
     const id = this.selectedId();
@@ -103,6 +105,19 @@ export class ParcelInspectionState {
   }
 }
 
-function row(parcel: { id: string; parcelNumber?: string }) {
-  return { id: parcel.id, label: parcel.parcelNumber ?? parcelNumber(parcel.id) };
+/** A short number is not unique, so repeated numbers also carry a distinguishing context. */
+function parcelRows(
+  parcels: readonly { id: string; parcelNumber?: string; contextLabel?: string }[],
+): ParcelRow[] {
+  const rows = parcels.map((parcel) => ({
+    id: parcel.id,
+    label: parcel.parcelNumber ?? parcelNumber(parcel.id),
+    context: parcel.contextLabel,
+  }));
+  return rows.map(({ id, label, context }) => {
+    const same = rows.filter((row) => row.label === label);
+    if (same.length === 1) return { id, label };
+    const distinct = context && same.filter((row) => row.context === context).length === 1;
+    return { id, label, context: distinct ? context : id };
+  });
 }

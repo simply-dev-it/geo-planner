@@ -68,6 +68,8 @@ export interface EvidenceOverlay {
 export interface ParcelLabel {
   id: string;
   text: string;
+  /** Distinguishes parcels with the same number for assistive technology. */
+  context?: string;
 }
 
 /** Labels of parcels drawn smaller than this would only cover them. */
@@ -412,14 +414,14 @@ export class AoiMapAdapter {
   /** Adds a native button per parcel so map selection also works from the keyboard. */
   setParcelLabels(labels: readonly ParcelLabel[]): void {
     this.clearLabels();
-    for (const { id, text } of labels) {
+    for (const { id, text, context } of labels) {
       const position = this.labelPosition(id);
       if (!position) continue;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'gp-map-label';
       button.textContent = text;
-      button.setAttribute('aria-label', `Działka ${text}`);
+      button.setAttribute('aria-label', `Działka ${text}${context ? `, ${context}` : ''}`);
       button.addEventListener('click', () => this.callbacks.onParcelChosen?.(id));
       const overlay = new Overlay({ element: button, position, positioning: 'center-center' });
       this.labels.set(id, overlay);
@@ -451,7 +453,8 @@ export class AoiMapAdapter {
       const pixels = extent && resolution ? Math.sqrt(getArea(extent)) / resolution : 0;
       const selected = id === this.selectedId;
       const shown = selected || (this.parcelLayer.getVisible() && pixels >= MIN_LABELLED_PIXELS);
-      const button = overlay.getElement()!;
+      const button = overlay.getElement();
+      if (!button) return;
       button.hidden = !shown;
       button.setAttribute('aria-pressed', String(selected));
     });

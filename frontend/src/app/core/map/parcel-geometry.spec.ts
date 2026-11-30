@@ -59,8 +59,9 @@ describe('parcel geometry', () => {
     ];
     expect(bounds[2] - bounds[0]).toBeCloseTo(380.039, 3);
     expect(bounds[3] - bounds[1]).toBeCloseTo(420.768, 3);
-    const margins = sideMargins(CIEZKOWICE, bounds)!;
-    for (const value of Object.values(margins)) expect(value).toBeCloseTo(20, 3);
+    const margins = sideMargins(CIEZKOWICE, bounds);
+    expect(margins).not.toBeNull();
+    for (const value of Object.values(margins ?? {})) expect(value).toBeCloseTo(20, 3);
     expect(hectares(rectangleArea(bounds))).toBe('16,0\u00a0ha');
     expect(areaSummary(CIEZKOWICE, bounds).margin).toBe('20 m z każdej strony');
   });

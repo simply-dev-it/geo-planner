@@ -24,6 +24,9 @@ export interface ParcelRow {
             (click)="acted.emit(row.id)"
           >
             {{ row.label }}
+            @if (row.context) {
+              <small class="block text-xs font-normal text-stone-600">{{ row.context }}</small>
+            }
           </button>
         </li>
       } @else {

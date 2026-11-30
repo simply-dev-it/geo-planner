@@ -249,8 +249,10 @@ export class ProjectDetailPage implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly state = inject(ProjectDetailState);
   readonly inspection = inject(ParcelInspectionState);
-  private readonly narrow = globalThis.matchMedia?.('(max-width: 759px)');
-  private readonly resized = () => this.arrange();
+  private readonly narrow = globalThis.matchMedia('(max-width: 759px)');
+  private readonly resized = () => {
+    this.arrange();
+  };
   private map?: AoiMapAdapter;
   private readonly mapError = signal<string | null>(null);
   readonly parcelCountLabel = parcelCountLabel;
@@ -303,7 +305,10 @@ export class ProjectDetailPage implements OnInit, OnDestroy {
       if (!this.state.project()) return;
       this.map?.setSelectedParcel(selected);
       // On a narrow screen a choice made on the map must reveal its details.
-      if (selected) untracked(() => this.setBar('parcels', true));
+      if (selected)
+        untracked(() => {
+          this.setBar('parcels', true);
+        });
     });
     effect(() => {
       const project = this.state.project();
@@ -335,7 +340,7 @@ export class ProjectDetailPage implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.narrow?.addEventListener('change', this.resized);
+    this.narrow.addEventListener('change', this.resized);
     this.state.open(this.route.snapshot.paramMap.get('id'));
   }
 
@@ -354,14 +359,16 @@ export class ProjectDetailPage implements OnInit, OnDestroy {
     const parcels = this.inspection.parcels();
     const labels = this.inspection.rows();
     this.map.setParcels(parcels);
-    this.map.setParcelLabels(labels.map(({ id, label }) => ({ id, text: label })));
+    this.map.setParcelLabels(
+      labels.map(({ id, label, context }) => ({ id, text: label, context })),
+    );
     this.arrange();
   }
 
   /** On narrow screens the bars share one sheet, so only one of them may be open. */
   setBar(bar: Bar, open: boolean): void {
     this.openBars.update((bars) => {
-      const next = new Set(open && this.narrow?.matches ? [] : bars);
+      const next = new Set(open && this.narrow.matches ? [] : bars);
       if (open) next.add(bar);
       else next.delete(bar);
       return next;
@@ -371,7 +378,7 @@ export class ProjectDetailPage implements OnInit, OnDestroy {
   /** Adapts open bars and the framed map area to the current layout. */
   private arrange(): void {
     const host = this.mapHost.nativeElement;
-    if (this.narrow?.matches) {
+    if (this.narrow.matches) {
       if (this.openBars().size > 1)
         this.openBars.set(new Set([this.inspection.selected() ? 'parcels' : 'layers']));
       this.map?.setFramePadding(136, 8, Math.round(host.clientHeight / 2), 8);
@@ -383,7 +390,7 @@ export class ProjectDetailPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.narrow?.removeEventListener('change', this.resized);
+    this.narrow.removeEventListener('change', this.resized);
     this.map?.destroy();
   }
 }

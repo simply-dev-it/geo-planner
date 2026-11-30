@@ -115,7 +115,7 @@ describe('ParcelInspectionState', () => {
     ['unavailable', [], 'Brak danych'],
   ])('distinguishes a %s result', (status, candidates, text) => {
     state.open(project());
-    http.expectOne(URL).flush(result(status, candidates as ResolvedParcel[]), json);
+    http.expectOne(URL).flush(result(status, candidates), json);
     expect(state.notice()?.text).toContain(text);
     expect(state.notice()?.retry).toBeUndefined();
   });
@@ -135,17 +135,41 @@ describe('ParcelInspectionState', () => {
     expect(state.neighbourRows()).toHaveLength(1);
   });
 
+  it('adds context only to repeated numbers, and the identity when the context repeats too', () => {
+    state.open(project());
+    http
+      .expectOne(URL)
+      .flush(
+        result('complete', [
+          parcel('999999_9.9998.1', { parcelNumber: '101/1', contextLabel: 'Jeziorna' }),
+          parcel('999999_9.9997.5', { parcelNumber: '7', contextLabel: 'Dąbrowa' }),
+          parcel('999999_9.9997.6', { parcelNumber: '7', contextLabel: 'Dąbrowa' }),
+          parcel('999999_9.9997.8', { parcelNumber: '8', contextLabel: 'Dąbrowa' }),
+        ]),
+        json,
+      );
+    expect(state.rows()).toEqual([{ id: subject, label: '101/1', context: subject }]);
+    expect(state.neighbourRows()).toEqual([
+      { id: '999999_9.9998.1', label: '101/1', context: 'Jeziorna' },
+      { id: '999999_9.9997.5', label: '7', context: '999999_9.9997.5' },
+      { id: '999999_9.9997.6', label: '7', context: '999999_9.9997.6' },
+      { id: '999999_9.9997.8', label: '8' },
+    ]);
+  });
+
   it('separates source data from derived values and never fills missing ones', () => {
     state.open(project());
     http.expectOne(URL).flush(result('complete', [parcel(other)]), json);
     state.toggle(subject);
-    const details = state.details()!;
-    expect(details.role).toBe('Działka projektu');
-    expect(details.sections.map((section) => section.title)).toEqual([
+    const details = state.details();
+    expect(details?.role).toBe('Działka projektu');
+    expect(details?.sections.map((section) => section.title)).toEqual([
       'Dane źródłowe',
       'Wyliczone z geometrii',
     ]);
-    const source = Object.fromEntries(details.sections[0].rows.map((r) => [r.label, r.value]));
+    const source = Object.fromEntries(
+      (details?.sections[0].rows ?? []).map((r) => [r.label, r.value]),
+    );
     expect(source).toEqual({
       Położenie: 'brak danych',
       Identyfikator: subject,
@@ -153,7 +177,7 @@ describe('ParcelInspectionState', () => {
       'Stan danych': 'nieznany',
       Odczyt: 'zapis projektu 2026\u201101\u201102',
     });
-    expect(details.sections[1].rows[0].value).toBe('100\u00a0m² · 0,01\u00a0ha');
+    expect(details?.sections[1].rows[0].value).toBe('100\u00a0m² · 0,01\u00a0ha');
     state.toggle(other);
     expect(state.details()?.role).toContain('sąsiednia');
   });

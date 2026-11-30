@@ -376,8 +376,8 @@ describe('AoiMapAdapter', () => {
       map.dispatchEvent({ type: 'click', coordinate: [x, y] } as unknown as Event);
     const emphasised = () =>
       (map.getLayers().item(4) as VectorLayer)
-        .getSource()!
-        .getFeatures()
+        .getSource()
+        ?.getFeatures()
         .map((feature) => feature.getId());
 
     beforeEach(() => {
@@ -436,13 +436,13 @@ describe('AoiMapAdapter', () => {
 
     it('labels project parcels with native buttons that share the selection', () => {
       adapter.setParcelLabels([
-        { id: 'subject', text: '101/1' },
+        { id: 'subject', text: '101/1', context: 'Brzozowo' },
         { id: 'missing', text: 'x' },
       ]);
       const overlays = map.getOverlays().getArray();
       expect(overlays).toHaveLength(1);
       const label = overlays[0].getElement();
-      expect(label?.getAttribute('aria-label')).toBe('Działka 101/1');
+      expect(label?.getAttribute('aria-label')).toBe('Działka 101/1, Brzozowo');
       label?.click();
       expect(callbacks.onParcelChosen).toHaveBeenCalledWith('subject');
       adapter.setSelectedParcel('subject');
