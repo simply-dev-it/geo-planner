@@ -76,6 +76,8 @@ async function drawArea(page: Page, navigate = true) {
   await page.mouse.down();
   await page.mouse.move(x + 40, y + 40, { steps: 8 });
   await page.mouse.up();
+  // The drawn area renders asynchronously; callers must not act on the previous empty state.
+  await expect(page.getByText('Brak zaznaczenia', { exact: true })).toHaveCount(0);
 }
 async function preview(page: Page, name = 'Projekt w Brzozowie') {
   if (await page.getByRole('button', { name: 'Dalej: obszar →' }).count())
