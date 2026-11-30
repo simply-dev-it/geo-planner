@@ -28,6 +28,7 @@ describe('AoiMapAdapter', () => {
     onTileError: ReturnType<typeof vi.fn<() => void>>;
     onTileLoaded: ReturnType<typeof vi.fn<() => void>>;
     onDrawFinished: ReturnType<typeof vi.fn<() => void>>;
+    onParcelChosen: ReturnType<typeof vi.fn<(id: string) => void>>;
     onAttributionsChanged: ReturnType<typeof vi.fn<(texts: readonly string[]) => void>>;
   };
 
@@ -48,6 +49,7 @@ describe('AoiMapAdapter', () => {
       onTileError: vi.fn(),
       onTileLoaded: vi.fn(),
       onDrawFinished: vi.fn(),
+      onParcelChosen: vi.fn(),
       onAttributionsChanged: vi.fn(),
     };
     const addInteraction = vi.spyOn(Map.prototype, 'addInteraction');
@@ -351,6 +353,104 @@ describe('AoiMapAdapter', () => {
     expect(callbacks.onExtentChanged).not.toHaveBeenCalled();
     map.dispatchEvent({ type: 'click', coordinate: [500, 600] } as unknown as Event);
     expect(callbacks.onPoint).toHaveBeenCalledWith([500, 600]);
+  });
+
+  describe('read-only parcel selection', () => {
+    const ring = (x: number, y: number, size: number): [number, number][] => [
+      [x, y],
+      [x + size, y],
+      [x + size, y + size],
+      [x, y + size],
+      [x, y],
+    ];
+    const parcel = (id: string, ...coordinates: [number, number][][]) => ({
+      id,
+      geometry: {
+        type: 'Polygon' as const,
+        crs: 'EPSG:2180' as const,
+        axisOrder: 'easting-northing' as const,
+        coordinates,
+      },
+    });
+    const click = (x: number, y: number) =>
+      map.dispatchEvent({ type: 'click', coordinate: [x, y] } as unknown as Event);
+    const emphasised = () =>
+      (map.getLayers().item(4) as VectorLayer)
+        .getSource()
+        ?.getFeatures()
+        .map((feature) => feature.getId());
+
+    beforeEach(() => {
+      adapter.setProjectFrame([0, 0, 200, 200]);
+      adapter.setParcels([parcel('subject', ring(10, 10, 100), ring(40, 40, 20))]);
+      adapter.setContextParcels([
+        parcel('hole', ring(40, 40, 20)),
+        parcel('overlap', ring(100, 100, 50)),
+        parcel('outside', ring(190, 190, 50)),
+      ]);
+    });
+
+    it('respects holes, prefers project parcels and ignores clicks outside the frame', () => {
+      click(20, 20);
+      click(50, 50);
+      click(105, 105);
+      click(220, 220);
+      click(5, 5);
+      expect(callbacks.onParcelChosen.mock.calls.map(([id]) => id)).toEqual([
+        'subject',
+        'hole',
+        'subject',
+      ]);
+      expect(callbacks.onPoint).not.toHaveBeenCalled();
+    });
+
+    it('keeps the emphasis of a hidden selected parcel, which stays the only hidden target', () => {
+      adapter.setSelectedParcel('subject');
+      adapter.setParcelsVisible(false);
+      expect(emphasised()).toEqual(['subject']);
+      click(20, 20);
+      expect(callbacks.onParcelChosen).toHaveBeenCalledWith('subject');
+      adapter.setSelectedParcel(null);
+      expect(emphasised()).toEqual([]);
+      callbacks.onParcelChosen.mockClear();
+      click(20, 20);
+      expect(callbacks.onParcelChosen).not.toHaveBeenCalled();
+    });
+
+    it('keeps the framed project clear of panels, also after the zoom limit changes', () => {
+      vi.spyOn(map, 'updateSize').mockImplementation(() => undefined);
+      map.setSize([1000, 500]);
+      adapter.setFramePadding(0, 300, 0, 200);
+      adapter.limitZoomToResolution(0.125);
+      // 200 m in 500 px both ways: 0.4 m/px, so 300 and 200 covered pixels are 120 and 80 m.
+      const visible = map.getView().calculateExtent([1000, 500]);
+      expect(visible.map((value) => Math.round(value) + 0)).toEqual([-80, 0, 320, 200]);
+    });
+
+    it('drops the emphasis of a neighbour that is no longer available', () => {
+      adapter.setSelectedParcel('hole');
+      expect(emphasised()).toEqual(['hole']);
+      adapter.setContextParcels([]);
+      expect(emphasised()).toEqual([]);
+    });
+
+    it('labels project parcels with native buttons that share the selection', () => {
+      adapter.setParcelLabels([
+        { id: 'subject', text: '101/1', context: 'Brzozowo' },
+        { id: 'missing', text: 'x' },
+      ]);
+      const overlays = map.getOverlays().getArray();
+      expect(overlays).toHaveLength(1);
+      const label = overlays[0].getElement();
+      expect(label?.getAttribute('aria-label')).toBe('Działka 101/1, Brzozowo');
+      label?.click();
+      expect(callbacks.onParcelChosen).toHaveBeenCalledWith('subject');
+      adapter.setSelectedParcel('subject');
+      expect(label?.getAttribute('aria-pressed')).toBe('true');
+      expect(label?.hidden).toBe(false);
+      adapter.setParcelLabels([]);
+      expect(map.getOverlays().getLength()).toBe(0);
+    });
   });
 
   it('forwards clicks and tile errors and detaches listeners on destroy', () => {

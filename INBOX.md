@@ -20,3 +20,16 @@ See [research](docs/research/code-and-test-quality-tooling.md) for evidence and 
   with actionlint, ShellCheck, and Gitleaks. Move earlier when automation changes.
 - [ ] **Q5 — Contracts and accessibility:** validate real API boundaries and rendered
   interactions with contract checks and Playwright/axe when a feature needs them.
+
+### Real Test Data For Scenarios
+
+- [ ] **Real data from Ciężkowice and surroundings as test scenarios** (owner,
+  2026-11-30): test scenarios should use real data because the project can
+  afford it; Ciężkowice and nearby places are a natural choice. Goal: exercise
+  the product on real data and be ready for production.
+  - Context: the [fixture catalogue](docs/architecture/simulator-fixtures.md) has
+    partial real samples and one 512 × 512 m capture, while fault cases use
+    fictional places. The archived parcel subset is incomplete (13 parcels), so
+    intersections around the sample project are reported as `truncated`.
+  - Next decision: extent and layers of the dataset, whether fictional places
+    remain only for fault cases, and authorization for a new one-off capture.

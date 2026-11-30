@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 
 let nextId = 0;
 
@@ -85,8 +85,7 @@ export interface NoticeSection {
 export class SourcePanel {
   readonly sections = input<NoticeSection[]>([]);
   readonly title = input('Źródła i ograniczenia');
-  readonly expanded = input(false);
-  protected readonly open = linkedSignal(() => this.expanded());
+  readonly open = model(false);
   protected readonly listId = `gp-source-panel-${nextId++}`;
   protected readonly visibleSections = computed(() =>
     this.sections().filter((section) => section.items.length),

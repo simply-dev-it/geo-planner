@@ -14,3 +14,4 @@ export const Disabled: Story = { args: { disabled: true } };
 export const Empty: Story = { args: { rows: [] } };
 
 export const ReadOnly: Story = { args: { readOnly: true } };
+export const Selectable: Story = { args: { selectable: true, selectedId: 'one' } };

@@ -2,8 +2,16 @@ import Feature from 'ol/Feature.js';
 import type ImageTile from 'ol/ImageTile.js';
 import type Tile from 'ol/Tile.js';
 import TileState from 'ol/TileState.js';
+import {
+  CONTEXT_PARCEL_STYLE,
+  NEIGHBOUR_PARCEL_STYLE,
+  PROJECT_PARCEL_STYLE,
+  SELECTED_PARCEL_STYLE,
+} from '../../core/map/parcel-styles';
 import { validWorkingArea } from './working-area';
 import Map from 'ol/Map.js';
+import Overlay from 'ol/Overlay.js';
+import { containsCoordinate, getArea } from 'ol/extent.js';
 import type MapBrowserEvent from 'ol/MapBrowserEvent.js';
 import View from 'ol/View.js';
 import MultiPoint from 'ol/geom/MultiPoint.js';
@@ -35,6 +43,8 @@ interface Parcel {
 interface Callbacks {
   onPoint(point: Point): void;
   onParcelToggle?(id: string): void;
+  /** A project or neighbouring parcel was chosen on a read-only project map. */
+  onParcelChosen?(id: string): void;
   onViewportChanged?(bounds: Bounds): void;
   onRenderComplete?(): void;
   onExtentChanged(bounds: Bounds): void;
@@ -53,6 +63,17 @@ export interface EvidenceOverlay {
   tileUrl: string;
   visible: boolean;
 }
+
+/** Accessible map label of a project parcel. */
+export interface ParcelLabel {
+  id: string;
+  text: string;
+  /** Distinguishes parcels with the same number for assistive technology. */
+  context?: string;
+}
+
+/** Labels of parcels drawn smaller than this would only cover them. */
+const MIN_LABELLED_PIXELS = 28;
 
 /** Bounds untrusted attribution headers per tile source (base map or one overlay). */
 const MAX_ATTRIBUTIONS = 5;
@@ -190,10 +211,15 @@ export class AoiMapAdapter {
   private readonly tileObjectUrls = new Set<string>();
   /** Distinct attribution texts per tile source; only visible sources are reported. */
   private readonly attributions = new globalThis.Map<string, string[]>();
+  private readonly emphasis = new VectorSource();
   private readonly parcelLayer: VectorLayer;
+  private readonly contextLayer: VectorLayer;
+  private readonly labels = new globalThis.Map<string, Overlay>();
+  private selectedId: string | null = null;
   private readonly overlays = new globalThis.Map<string, TileLayer<XYZ>>();
   private overlayListeners: EventsKey[] = [];
   private frame: Bounds | null = null;
+  private frameMaxZoom = 18;
 
   constructor(
     target: HTMLElement,
@@ -238,10 +264,7 @@ export class AoiMapAdapter {
         (this.parcelLayer = new VectorLayer({
           source: this.parcels,
           zIndex: 2,
-          style: new Style({
-            fill: new Fill({ color: 'rgba(255, 164, 0, 0.15)' }),
-            stroke: new Stroke({ color: '#a65b00', width: 2 }),
-          }),
+          style: PROJECT_PARCEL_STYLE,
         })),
         new VectorLayer({
           source: this.suggestions,
@@ -251,13 +274,15 @@ export class AoiMapAdapter {
             stroke: new Stroke({ color: '#00806e', width: 2, lineDash: [6, 4] }),
           }),
         }),
-        new VectorLayer({
+        (this.contextLayer = new VectorLayer({
           source: this.contextParcels,
           zIndex: 0.5,
-          style: new Style({
-            fill: new Fill({ color: 'rgba(60, 90, 60, 0.035)' }),
-            stroke: new Stroke({ color: 'rgba(65, 90, 65, 0.5)', width: 1 }),
-          }),
+          style: CONTEXT_PARCEL_STYLE,
+        })),
+        new VectorLayer({
+          source: this.emphasis,
+          zIndex: 3,
+          style: SELECTED_PARCEL_STYLE,
         }),
       ],
       view: new View({
@@ -282,9 +307,12 @@ export class AoiMapAdapter {
             return;
           }
           this.callbacks.onPoint([event.coordinate[0], event.coordinate[1]]);
+        } else if (!this.drawing) {
+          this.chooseParcel(event.coordinate);
         }
       }),
       this.map.on('moveend', () => {
+        this.updateLabels();
         const size = this.map.getSize();
         if (!size) return;
         const extent = this.map.getView().calculateExtent(size);
@@ -366,12 +394,106 @@ export class AoiMapAdapter {
     const features = this.parcelFeatures(parcels);
     this.parcels.clear();
     this.parcels.addFeatures(features);
+    this.drawEmphasis();
   }
 
   setContextParcels(parcels: Parcel[]): void {
     const features = this.parcelFeatures(parcels);
     this.contextParcels.clear();
     this.contextParcels.addFeatures(features);
+    this.drawEmphasis();
+  }
+
+  /** Emphasises one parcel, independently of the project-parcel layer's visibility. */
+  setSelectedParcel(id: string | null): void {
+    this.selectedId = id;
+    this.drawEmphasis();
+    this.updateLabels();
+  }
+
+  /** Adds a native button per parcel so map selection also works from the keyboard. */
+  setParcelLabels(labels: readonly ParcelLabel[]): void {
+    this.clearLabels();
+    for (const { id, text, context } of labels) {
+      const position = this.labelPosition(id);
+      if (!position) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'gp-map-label';
+      button.textContent = text;
+      button.setAttribute('aria-label', `Działka ${text}${context ? `, ${context}` : ''}`);
+      button.addEventListener('click', () => this.callbacks.onParcelChosen?.(id));
+      const overlay = new Overlay({ element: button, position, positioning: 'center-center' });
+      this.labels.set(id, overlay);
+      this.map.addOverlay(overlay);
+    }
+    this.updateLabels();
+  }
+
+  private labelPosition(id: string): number[] | null {
+    const geometry = this.parcels.getFeatureById(id)?.getGeometry();
+    const polygons =
+      geometry instanceof MultiPolygon
+        ? geometry.getPolygons()
+        : geometry instanceof Polygon
+          ? [geometry]
+          : [];
+    const largest = polygons.reduce<Polygon | null>(
+      (best, polygon) => (!best || polygon.getArea() > best.getArea() ? polygon : best),
+      null,
+    );
+    const point = largest?.getInteriorPoint().getCoordinates().slice(0, 2);
+    return point && (!this.frame || containsCoordinate(this.frame, point)) ? point : null;
+  }
+
+  private updateLabels(): void {
+    const resolution = this.map.getView().getResolution();
+    this.labels.forEach((overlay, id) => {
+      const extent = this.parcels.getFeatureById(id)?.getGeometry()?.getExtent();
+      const pixels = extent && resolution ? Math.sqrt(getArea(extent)) / resolution : 0;
+      const selected = id === this.selectedId;
+      const shown = selected || (this.parcelLayer.getVisible() && pixels >= MIN_LABELLED_PIXELS);
+      const button = overlay.getElement();
+      if (!button) return;
+      button.hidden = !shown;
+      button.setAttribute('aria-pressed', String(selected));
+    });
+  }
+
+  private clearLabels(): void {
+    this.labels.forEach((overlay) => this.map.removeOverlay(overlay));
+    this.labels.clear();
+  }
+
+  private drawEmphasis(): void {
+    this.emphasis.clear();
+    const feature =
+      this.selectedId === null
+        ? null
+        : (this.parcels.getFeatureById(this.selectedId) ??
+          this.contextParcels.getFeatureById(this.selectedId));
+    if (!(feature instanceof Feature)) return;
+    const emphasised = feature.clone();
+    emphasised.setId(feature.getId());
+    this.emphasis.addFeature(emphasised);
+  }
+
+  /** Project parcels win over neighbours; parcels that are not drawn cannot be hit. */
+  private chooseParcel(coordinate: number[]): void {
+    if (this.frame && !containsCoordinate(this.frame, coordinate)) return;
+    const parcel =
+      (this.parcelLayer.getVisible() ? this.featureAt(this.parcels, coordinate) : null) ??
+      this.featureAt(this.emphasis, coordinate) ??
+      this.featureAt(this.contextParcels, coordinate);
+    if (parcel !== null) this.callbacks.onParcelChosen?.(parcel);
+  }
+
+  private featureAt(source: VectorSource | undefined, coordinate: number[]): string | null {
+    const id = source
+      ?.getFeatures()
+      .find((feature) => feature.getGeometry()?.intersectsCoordinate(coordinate))
+      ?.getId();
+    return id === undefined ? null : String(id);
   }
 
   setSuggestedParcels(parcels: Parcel[]): void {
@@ -456,6 +578,7 @@ export class AoiMapAdapter {
     const view = this.map.getView();
     const zoom = resolution ? view.getZoomForResolution(resolution) : undefined;
     const maxZoom = zoom === undefined ? 18 : Math.min(18, zoom);
+    this.frameMaxZoom = maxZoom;
     view.setMaxZoom(maxZoom);
     const current = view.getZoom();
     if (current !== undefined && current > maxZoom) view.setZoom(maxZoom);
@@ -463,6 +586,7 @@ export class AoiMapAdapter {
 
   setParcelsVisible(visible: boolean): void {
     this.parcelLayer.setVisible(visible);
+    this.updateLabels();
   }
 
   private clearOverlays(): void {
@@ -479,23 +603,54 @@ export class AoiMapAdapter {
     if (!this.destroyed) this.reportAttributions();
   }
 
+  /** Shows the read-only map of one project. */
   setProjectFrame(bounds: Bounds): void {
+    this.contextLayer.setStyle(NEIGHBOUR_PARCEL_STYLE);
     this.frame = [...bounds];
     this.setEditingEnabled(false);
     this.setExtent(null);
     this.map.getLayers().forEach((layer) => layer.setExtent([...bounds]));
+    this.showFrame(bounds, [0, 0, 0, 0]);
+  }
+
+  /**
+   * OpenLayers' extent constraint ignores view padding, so the constrained extent grows by
+   * the covered part of the map instead. Layers stay clipped to the project bounds.
+   */
+  private showFrame(bounds: Bounds, [top, right, bottom, left]: number[]): void {
+    const [width, height] = this.map.getSize() ?? [0, 0];
+    const freeWidth = width - left - right;
+    const freeHeight = height - top - bottom;
+    const scale =
+      freeWidth > 0 && freeHeight > 0
+        ? Math.max((bounds[2] - bounds[0]) / freeWidth, (bounds[3] - bounds[1]) / freeHeight)
+        : 0;
+    const extent = [
+      bounds[0] - left * scale,
+      bounds[1] - bottom * scale,
+      bounds[2] + right * scale,
+      bounds[3] + top * scale,
+    ];
     this.map.setView(
       new View({
         projection,
-        extent: [...bounds],
+        extent,
         showFullExtent: true,
         smoothExtentConstraint: false,
         smoothResolutionConstraint: false,
         enableRotation: false,
-        maxZoom: 18,
+        maxZoom: this.frameMaxZoom,
       }),
     );
-    this.map.getView().fit(bounds);
+    this.map.getView().fit(extent);
+  }
+
+  /** Frames the project in the part of the map that panels (CSS pixels) leave free. */
+  setFramePadding(top: number, right: number, bottom: number, left: number): void {
+    if (!this.frame) return;
+    // The layout may have just changed, before OpenLayers observed the new size.
+    this.map.updateSize();
+    this.showFrame(this.frame, [top, right, bottom, left]);
   }
 
   startDraw(): void {
@@ -515,6 +670,7 @@ export class AoiMapAdapter {
     this.tileObjectUrls.clear();
     unByKey(this.listeners);
     this.clearOverlays();
+    this.clearLabels();
     this.map.removeInteraction(this.rectangle);
     this.map.setTarget(undefined);
     this.map.dispose();

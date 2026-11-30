@@ -4,7 +4,7 @@ import { LayerPanel, type LayerRow } from './layer-panel';
 const rows: LayerRow[] = [
   {
     id: 'parcels',
-    legend: { kind: 'outline', color: '#a65b00' },
+    legend: { kind: 'outline', color: '#c2187a' },
     info: ['Źródło: przykładowy zbiór · stan danych nieznany.'],
     label: 'Działki projektu',
     visible: true,

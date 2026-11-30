@@ -15,6 +15,7 @@ import {
   SearchOptions,
 } from 'geo-planner-api';
 import { SearchState, SearchRow, ParcelRow, LookupStage } from 'ui';
+import { areaSummary } from '../../core/map/area-summary';
 import { PROJECT_API, baseMapTileTemplate } from '../../core/project-api/project-api';
 import {
   Bounds,
@@ -152,6 +153,16 @@ export class ProjectCreationState {
     if (!b) return null;
     const format = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 });
     return `${format.format(b[2] - b[0])} × ${format.format(b[3] - b[1])} m`;
+  });
+  /** Sizes that let the user judge the rectangle against the chosen parcels. */
+  readonly areaSummary = computed(() => {
+    const b = this._bounds();
+    return b && !this.areaInvalid()
+      ? areaSummary(
+          this._selected().map((parcel) => parcel.geometry),
+          [...b],
+        )
+      : null;
   });
   readonly resultRows = computed<SearchRow[]>(() =>
     this._results().map((p) => ({

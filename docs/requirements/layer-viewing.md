@@ -79,10 +79,13 @@ source evidence without confusing configured notes with official attributes.
 - Source attributes, derived values, and user-authored metadata are visibly
   distinct.
 - Selection survives ordinary layer toggling and map navigation.
-
-### Open Decisions
-
-- Whether geometry-derived parcel area is an MVP inspection field.
+- Context parcels are read for the project rectangle once per project opening and
+  are not saved (owner decision, 2026-11-30).
+- Selecting a parcel whose layer is hidden draws only that parcel and keeps the
+  saved visibility choice (owner decision, 2026-11-30).
+- Geometry-derived area is an MVP inspection field (owner decision, 2026-11-30).
+  It is labelled indicative, kept apart from source attributes, and corrected for
+  the projection scale so it stays close to the ground area.
 
 ## LAYER-003 — Inspect planning zones and OUZ
 
