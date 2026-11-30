@@ -136,7 +136,7 @@ const MIN_FRAMED_WIDTH = 1100;
       }
       .panels {
         position: absolute;
-        inset: 16px 12px 12px 52px;
+        inset: 16px 12px 12px;
         display: flex;
         justify-content: space-between;
         gap: 8px;
@@ -204,6 +204,10 @@ const MIN_FRAMED_WIDTH = 1100;
         flex: 0 0 auto;
         min-height: 0;
       }
+      /* Top left of the map, beside the panel, as in the project creator. */
+      :host ::ng-deep .ol-zoom {
+        inset: 16px auto auto 348px;
+      }
       @media (max-width: 759px) {
         .panels {
           inset: 8px 12px;
@@ -225,6 +229,9 @@ const MIN_FRAMED_WIDTH = 1100;
         .sizes {
           font-size: 11px;
           gap: 0 8px;
+        }
+        :host ::ng-deep .ol-zoom {
+          inset: 8px auto auto 8px;
         }
         /* One open bar plus two headers stay within half of the map. */
         .card {
@@ -369,7 +376,7 @@ export class ProjectDetailPage implements OnInit, OnDestroy {
         this.openBars.set(new Set([this.inspection.selected() ? 'parcels' : 'layers']));
       this.map?.setFramePadding(136, 8, Math.round(host.clientHeight / 2), 8);
     } else if (host.clientWidth >= MIN_FRAMED_WIDTH) {
-      this.map?.setFramePadding(0, 340, 0, 380);
+      this.map?.setFramePadding(0, 340, 0, 340);
     } else {
       this.map?.setFramePadding(0, 0, 0, 0);
     }

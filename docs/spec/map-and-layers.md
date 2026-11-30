@@ -90,7 +90,8 @@ below 760 px all three form a bottom sheet of about half the map height in which
 only one bar is open at a time. Each bar
 scrolls internally and the layer list keeps priority for space. A collapsed bar
 shrinks to its header height; the title card and all bars share one
-width (320 px on desktop). The project is framed in the space that panels leave
+width (320 px on desktop). Zoom buttons sit at the top left of the map, beside
+the left panel, or beside the title card on narrow screens. The project is framed in the space that panels leave
 free: below 760 px and from a map width of 1100 px. Between those widths panels
 cover part of the map. Resizing the window without crossing 760 px keeps the
 earlier framing. The project creator map shows one short attribution line

@@ -516,6 +516,18 @@ test('saved map lists evidence layers with readiness and persists visibility cho
   await layersToggle.click();
   await expect(layersToggle).toHaveAttribute('aria-expanded', 'false');
   await expect.poll(async () => (await layerCard.boundingBox())!.height).toBeLessThan(60);
+  // Panels keep the same distance to both edges; zoom is at the top, beside the left panel.
+  const layersBox = (await layerCard.boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect((await page.locator('.title-card').boundingBox())!.x).toBe(
+    viewport.width - layersBox.x - layersBox.width,
+  );
+  const zoomIn = page.getByTitle('Zoom in', { exact: true });
+  const zoomBox = (await zoomIn.boundingBox())!;
+  const titleBox = (await page.locator('.title-card').boundingBox())!;
+  expect(zoomBox.x).toBeGreaterThan(titleBox.x + titleBox.width);
+  expect(zoomBox.x).toBeLessThan(titleBox.x + titleBox.width + 20);
+  expect(Math.abs(zoomBox.y - titleBox.y)).toBeLessThan(5);
   // Every panel — title card, layers and sources — shares one width.
   for (const selector of ['.layer-card', '.source-card', '.title-card'])
     expect((await page.locator(selector).boundingBox())!.width).toBe(openWidth);
@@ -674,6 +686,10 @@ test('inspects project and neighbouring parcels from the map, labels and lists',
   await page.waitForLoadState('networkidle');
   await page.screenshot({ path: 'test-results/parcels-mobile-framed.png', animations: 'disabled' });
   const sheetTop = (await page.locator('.parcel-card').boundingBox())!.y;
+  const zoomOut = (await page.getByTitle('Zoom out', { exact: true }).boundingBox())!;
+  expect(zoomOut.x + zoomOut.width).toBeLessThanOrEqual(
+    (await page.locator('.title-card').boundingBox())!.x,
+  );
   expect(sheetTop).toBeGreaterThan(844 / 2);
   await page.locator('gp-layer-panel').getByRole('button', { name: 'Warstwy' }).click();
   await expect(details).toHaveCount(0);
