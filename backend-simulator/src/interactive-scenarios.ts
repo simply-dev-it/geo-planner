@@ -6,7 +6,6 @@ import type { EvidenceLayerId } from './project-layers.js';
 
 import {
   resolveSyntheticParcelFixture,
-  SYNTHETIC_PARCEL_IDS,
   syntheticParcelLabels,
   PARCEL_FIXTURES,
   FIXTURE_REGIONS,
@@ -199,15 +198,6 @@ function exceedsLimits(bounds: Bounds): boolean {
   );
 }
 
-function overlaps(first: Bounds, second: Bounds): boolean {
-  return (
-    first.minEasting < second.maxEasting &&
-    first.maxEasting > second.minEasting &&
-    first.minNorthing < second.maxNorthing &&
-    first.maxNorthing > second.minNorthing
-  );
-}
-
 function partlyOutside(first: Bounds, second: Bounds): boolean {
   return (
     first.minEasting < second.minEasting ||
@@ -312,9 +302,6 @@ export function searchSyntheticLocations(
     };
   const normalize = (value: string) =>
     value.toLocaleLowerCase('pl-PL').normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/g, 'l');
-  const terms = normalize(query)
-    .split(/[\s,]+/)
-    .filter(Boolean);
   const parcels = PARCEL_LOOKUP_FIXTURES.map(candidateForParcel).filter(
     (p): p is Readonly<Record<string, unknown>> => !!p,
   );

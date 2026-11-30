@@ -247,7 +247,6 @@ per-file atomic promotion. The prototype does not request capabilities, validate
 response MIME/signatures or OGC exception bodies, capture HTTP/provider
 metadata, checksum artifacts, or create a structured acquisition record.
 
-
 The prototype has no OpenStreetMap basemap, terrain-relief request or planning
 WMS request; D3 is a rendering dependency. KIEG land-class capabilities were
 checked on 2026-07-24 for EPSG:2178, without establishing full county coverage.

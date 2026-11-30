@@ -76,6 +76,6 @@ test('captured BDOT10k base map is served in the product tile grid without live 
     /^GUGiK BDOT10k\/BDOO WMTS; one-off capture 2026-11-29/,
   );
   assert.ok(response.rawBody && response.rawBody.length > 1000);
-  assert.equal(response.rawBody?.readUInt32BE(16), 256);
-  assert.equal(response.rawBody?.readUInt32BE(20), 256);
+  assert.equal(response.rawBody.readUInt32BE(16), 256);
+  assert.equal(response.rawBody.readUInt32BE(20), 256);
 });
