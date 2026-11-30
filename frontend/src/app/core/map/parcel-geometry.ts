@@ -21,10 +21,10 @@ function ringArea(ring: readonly Position[]): number {
   // Shift the origin first: national-grid coordinates would lose precision in the sum.
   const [x0, y0] = ring[0] ?? [0, 0];
   let sum = 0;
-  for (let i = 0; i < ring.length; i++) {
-    const a = ring[i];
-    const b = ring[(i + 1) % ring.length];
-    sum += (a[0] - x0) * (b[1] - y0) - (b[0] - x0) * (a[1] - y0);
+  let [ax, ay] = ring.at(-1) ?? [0, 0];
+  for (const [bx, by] of ring) {
+    sum += (ax - x0) * (by - y0) - (bx - x0) * (ay - y0);
+    [ax, ay] = [bx, by];
   }
   return Math.abs(sum) / 2;
 }

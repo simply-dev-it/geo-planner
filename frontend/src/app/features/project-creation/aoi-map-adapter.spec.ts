@@ -424,7 +424,7 @@ describe('AoiMapAdapter', () => {
       adapter.limitZoomToResolution(0.125);
       // 200 m in 500 px both ways: 0.4 m/px, so 300 and 200 covered pixels are 120 and 80 m.
       const visible = map.getView().calculateExtent([1000, 500]);
-      [-80, 0, 320, 200].forEach((value, i) => expect(visible[i]).toBeCloseTo(value, 0));
+      expect(visible.map((value) => Math.round(value) + 0)).toEqual([-80, 0, 320, 200]);
     });
 
     it('drops the emphasis of a neighbour that is no longer available', () => {
@@ -441,13 +441,13 @@ describe('AoiMapAdapter', () => {
       ]);
       const overlays = map.getOverlays().getArray();
       expect(overlays).toHaveLength(1);
-      const button = overlays[0].getElement() as HTMLButtonElement;
-      expect(button.getAttribute('aria-label')).toBe('Działka 101/1');
-      button.click();
+      const label = overlays[0].getElement();
+      expect(label?.getAttribute('aria-label')).toBe('Działka 101/1');
+      label?.click();
       expect(callbacks.onParcelChosen).toHaveBeenCalledWith('subject');
       adapter.setSelectedParcel('subject');
-      expect(button.getAttribute('aria-pressed')).toBe('true');
-      expect(button.hidden).toBe(false);
+      expect(label?.getAttribute('aria-pressed')).toBe('true');
+      expect(label?.hidden).toBe(false);
       adapter.setParcelLabels([]);
       expect(map.getOverlays().getLength()).toBe(0);
     });
