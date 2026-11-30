@@ -42,9 +42,21 @@ interface Callbacks {
   onTileLoaded?(): void;
   onDrawFinished?(): void;
   onAttributionsChanged?(attributions: readonly string[]): void;
+  onEvidenceTileError?(layerId: string): void;
+  /** A tile of an evidence layer loaded; lets a layer recover from an earlier failure. */
+  onEvidenceTileLoaded?(layerId: string): void;
 }
 
+/** A drawable evidence raster served on the product tile grid. */
+export interface EvidenceOverlay {
+  id: string;
+  tileUrl: string;
+  visible: boolean;
+}
+
+/** Bounds untrusted attribution headers per tile source (base map or one overlay). */
 const MAX_ATTRIBUTIONS = 5;
+const BASE_SOURCE = 'base';
 const MAX_ATTRIBUTION_LENGTH = 200;
 
 /** Normalizes untrusted tile attribution header text for plain-text display. */
@@ -99,6 +111,15 @@ const handleStyle = new Style({
     ]);
   },
 });
+
+function assertTileTemplate(tileUrl: string): void {
+  if (
+    !/^\/(?!\/)[^\s\\?#]*$/.test(tileUrl) ||
+    !['{z}', '{x}', '{y}'].every((part) => tileUrl.includes(part))
+  ) {
+    throw new Error('Tile URL must be a same-origin XYZ path');
+  }
+}
 
 function validPolygon(coordinates: Point[][]): boolean {
   return (
@@ -167,19 +188,19 @@ export class AoiMapAdapter {
   private readonly areaHandles = handleStyle.clone();
   private readonly tileRequests = new AbortController();
   private readonly tileObjectUrls = new Set<string>();
-  private readonly attributions: string[] = [];
+  /** Distinct attribution texts per tile source; only visible sources are reported. */
+  private readonly attributions = new globalThis.Map<string, string[]>();
+  private readonly parcelLayer: VectorLayer;
+  private readonly overlays = new globalThis.Map<string, TileLayer<XYZ>>();
+  private overlayListeners: EventsKey[] = [];
+  private frame: Bounds | null = null;
 
   constructor(
     target: HTMLElement,
     tileUrl: string,
     private readonly callbacks: Callbacks,
   ) {
-    if (
-      !/^\/(?!\/)[^\s\\?#]*$/.test(tileUrl) ||
-      !['{z}', '{x}', '{y}'].every((part) => tileUrl.includes(part))
-    ) {
-      throw new Error('Tile URL must be a same-origin XYZ path');
-    }
+    assertTileTemplate(tileUrl);
 
     this.tiles = new XYZ({
       url: tileUrl,
@@ -187,7 +208,7 @@ export class AoiMapAdapter {
       tileSize: 256,
       wrapX: false,
       maxZoom: 18,
-      tileLoadFunction: (tile, src) => this.loadTile(tile, src),
+      tileLoadFunction: (tile, src) => this.loadTile(tile, src, BASE_SOURCE),
     });
     const handles = this.areaHandles;
     handles.setGeometry((feature) =>
@@ -214,14 +235,14 @@ export class AoiMapAdapter {
       target,
       layers: [
         new TileLayer({ source: this.tiles }),
-        new VectorLayer({
+        (this.parcelLayer = new VectorLayer({
           source: this.parcels,
           zIndex: 2,
           style: new Style({
             fill: new Fill({ color: 'rgba(255, 164, 0, 0.15)' }),
             stroke: new Stroke({ color: '#a65b00', width: 2 }),
           }),
-        }),
+        })),
         new VectorLayer({
           source: this.suggestions,
           zIndex: 1,
@@ -276,7 +297,7 @@ export class AoiMapAdapter {
   }
 
   /** Loads a tile through fetch so the contract's X-Map-Attribution header stays visible. */
-  private loadTile(tile: Tile, src: string): void {
+  private loadTile(tile: Tile, src: string, sourceKey: string): void {
     const image = (tile as ImageTile).getImage();
     if (!(image instanceof HTMLImageElement)) {
       tile.setState(TileState.ERROR);
@@ -286,7 +307,7 @@ export class AoiMapAdapter {
       .then(() => fetch(src, { signal: this.tileRequests.signal, credentials: 'same-origin' }))
       .then((response) => {
         if (!response.ok) throw new Error(`Tile request failed with HTTP ${response.status}`);
-        this.recordAttribution(response.headers.get('X-Map-Attribution'));
+        this.recordAttribution(sourceKey, response.headers.get('X-Map-Attribution'));
         return response.blob();
       })
       .then((blob) => {
@@ -306,17 +327,20 @@ export class AoiMapAdapter {
       });
   }
 
-  private recordAttribution(value: string | null): void {
+  private recordAttribution(sourceKey: string, value: string | null): void {
     const text = normalizeAttribution(value);
-    if (
-      this.destroyed ||
-      !text ||
-      this.attributions.includes(text) ||
-      this.attributions.length >= MAX_ATTRIBUTIONS
-    )
-      return;
-    this.attributions.push(text);
-    this.callbacks.onAttributionsChanged?.([...this.attributions]);
+    const texts = this.attributions.get(sourceKey) ?? [];
+    if (this.destroyed || !text || texts.includes(text) || texts.length >= MAX_ATTRIBUTIONS) return;
+    this.attributions.set(sourceKey, [...texts, text]);
+    this.reportAttributions();
+  }
+
+  /** Reports distinct attributions of the base map and every visible overlay. */
+  private reportAttributions(): void {
+    const visible = [...this.attributions].filter(
+      ([key]) => key === BASE_SOURCE || this.overlays.get(key)?.getVisible(),
+    );
+    this.callbacks.onAttributionsChanged?.([...new Set(visible.flatMap(([, texts]) => texts))]);
   }
 
   setExtent(bounds: Bounds | null): void {
@@ -385,7 +409,78 @@ export class AoiMapAdapter {
     this.map.getView().fit(bounds, { padding: [40, 40, 40, 40], maxZoom: 18 });
   }
 
+  /**
+   * Replaces evidence raster overlays. Array order is bottom-to-top; all overlays
+   * stay above the base map and below parcel vectors.
+   */
+  setEvidenceOverlays(overlays: readonly EvidenceOverlay[]): void {
+    overlays.forEach((overlay) => assertTileTemplate(overlay.tileUrl));
+    this.clearOverlays();
+    overlays.forEach((overlay, index) => {
+      const source = new XYZ({
+        url: overlay.tileUrl,
+        projection,
+        tileSize: 256,
+        wrapX: false,
+        maxZoom: 18,
+        transition: 0,
+        tileLoadFunction: (tile, src) => this.loadTile(tile, src, overlay.id),
+      });
+      const layer = new TileLayer({
+        source,
+        visible: overlay.visible,
+        zIndex: 0.1 + index * 0.01,
+        ...(this.frame ? { extent: [...this.frame] } : {}),
+      });
+      this.overlayListeners.push(
+        source.on('tileloaderror', () => this.callbacks.onEvidenceTileError?.(overlay.id)),
+        source.on('tileloadend', () => this.callbacks.onEvidenceTileLoaded?.(overlay.id)),
+      );
+      this.overlays.set(overlay.id, layer);
+      this.map.addLayer(layer);
+    });
+  }
+
+  setEvidenceVisible(id: string, visible: boolean): void {
+    const layer = this.overlays.get(id);
+    if (!layer || layer.getVisible() === visible) return;
+    layer.setVisible(visible);
+    this.reportAttributions();
+  }
+
+  /**
+   * Limits zoom-in to the given view resolution (metres per pixel) so raster artifacts and
+   * their baked-in labels are not magnified without bound; null restores the default.
+   */
+  limitZoomToResolution(resolution: number | null): void {
+    const view = this.map.getView();
+    const zoom = resolution ? view.getZoomForResolution(resolution) : undefined;
+    const maxZoom = zoom === undefined ? 18 : Math.min(18, zoom);
+    view.setMaxZoom(maxZoom);
+    const current = view.getZoom();
+    if (current !== undefined && current > maxZoom) view.setZoom(maxZoom);
+  }
+
+  setParcelsVisible(visible: boolean): void {
+    this.parcelLayer.setVisible(visible);
+  }
+
+  private clearOverlays(): void {
+    unByKey(this.overlayListeners);
+    this.overlayListeners = [];
+    this.overlays.forEach((layer) => {
+      this.map.removeLayer(layer);
+      layer.getSource()?.clear();
+      layer.dispose();
+    });
+    this.overlays.clear();
+    for (const key of [...this.attributions.keys()])
+      if (key !== BASE_SOURCE) this.attributions.delete(key);
+    if (!this.destroyed) this.reportAttributions();
+  }
+
   setProjectFrame(bounds: Bounds): void {
+    this.frame = [...bounds];
     this.setEditingEnabled(false);
     this.setExtent(null);
     this.map.getLayers().forEach((layer) => layer.setExtent([...bounds]));
@@ -419,6 +514,7 @@ export class AoiMapAdapter {
     this.tileObjectUrls.forEach((url) => URL.revokeObjectURL(url));
     this.tileObjectUrls.clear();
     unByKey(this.listeners);
+    this.clearOverlays();
     this.map.removeInteraction(this.rectangle);
     this.map.setTarget(undefined);
     this.map.dispose();

@@ -2,6 +2,7 @@ import { PUBLIC_SNAPSHOT, publicNeighbourhood } from './public-snapshot.js';
 import { CIEZKOWICE_SNAPSHOT, isSnapshotNeighbourhood } from './snapshot-data.js';
 import { fixtureContainsPoint, fixtureIntersectsArea } from './fixture-geometry.js';
 import { createHash } from 'node:crypto';
+import type { EvidenceLayerId } from './project-layers.js';
 
 import {
   resolveSyntheticParcelFixture,
@@ -24,7 +25,7 @@ export interface WorkingExtentInput {
   readonly bounds: readonly [number, number, number, number];
 }
 
-interface InteractiveProject {
+export interface InteractiveProject {
   readonly id: string;
   readonly name: string;
   readonly createdAt: string;
@@ -44,6 +45,8 @@ export interface InteractiveSimulatorState {
   nextProjectNumber: number;
   readonly projects: Map<string, InteractiveProject>;
   readonly idempotencyRecords: Map<string, InteractiveIdempotencyRecord>;
+  /** Per-project evidence layer visibility preferences (LAYER-001). */
+  readonly layerVisibility: Map<string, Map<EvidenceLayerId, boolean>>;
 }
 
 interface Bounds {
@@ -103,6 +106,7 @@ export function createInteractiveSimulatorState(): InteractiveSimulatorState {
     nextProjectNumber: 1,
     projects: new Map(),
     idempotencyRecords: new Map(),
+    layerVisibility: new Map(),
   };
 }
 

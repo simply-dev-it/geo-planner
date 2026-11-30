@@ -2,7 +2,7 @@
 
 PROVISIONAL CONTRACT: the interactive PROJECT-001 design is derived from owner decisions and official public-service documentation, then exercised with frozen public samples and synthetic offline fault fixtures. The owner authorized frontend implementation against this contract and the simulator, not production backend guarantees. The provider, tile matrix mapping, place-search coverage, geometry canonicalization, fingerprint precision, idempotency retention/recovery, authentication, source-date semantics, and authoritative contract location require review during integration with the owner\'s backend. Simulator success is not evidence of live provider access or durable state. 
 
-The version of the OpenAPI document: 0.4.0
+The version of the OpenAPI document: 0.5.0
 
 ## Building
 

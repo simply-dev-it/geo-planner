@@ -1,7 +1,9 @@
 import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { catchError, map, Observable, throwError, timeout, TimeoutError } from 'rxjs';
+import { LayersService } from '../generated/api/layers.service';
 import { ProjectsService } from '../generated/api/projects.service';
 import { SearchService, type SearchLocationsRequestParams } from '../generated/api/search.service';
+import type { EvidenceLayerId as TransportLayerId } from '../generated/model/evidenceLayerId';
 import type { CreateProjectRequest as TransportCreate } from '../generated/model/createProjectRequest';
 import type { ParcelIntersectionRequest as TransportIntersections } from '../generated/model/parcelIntersectionRequest';
 import type { ParcelResolveRequest as TransportResolve } from '../generated/model/parcelResolveRequest';
@@ -12,6 +14,8 @@ import {
   isPreview,
   isProblem,
   isProject,
+  isProjectLayer,
+  isProjectLayers,
   isSearchResult,
   isSearchFilters,
 } from '../mappers/validation';
@@ -27,10 +31,14 @@ import type {
   PreviewRequest,
   Problem,
   Project,
+  EvidenceLayerId,
+  ProjectLayer,
+  ProjectLayers,
   SearchResult,
   SearchFilters,
   SearchOptions,
 } from './models';
+import { EVIDENCE_LAYER_IDS } from './models';
 
 export interface ProjectApiConfig {
   apiBaseUrl: string;
@@ -96,11 +104,24 @@ function copyInput(request: PreviewRequest): PreviewRequest {
   };
 }
 
+const PROJECT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function assertProjectId(projectId: string): void {
+  if (!PROJECT_ID.test(projectId)) throw new Error('Invalid project ID');
+}
+
+function assertLayerId(layerId: string): asserts layerId is EvidenceLayerId {
+  if (!(EVIDENCE_LAYER_IDS as readonly string[]).includes(layerId)) {
+    throw new Error('Invalid layer ID');
+  }
+}
+
 export class ProjectApi {
   private readonly base: string;
   private readonly timeoutMs: number;
   private readonly searchService: SearchService;
   private readonly projectsService: ProjectsService;
+  private readonly layersService: LayersService;
 
   constructor(http: HttpClient, config: ProjectApiConfig) {
     this.base = basePath(config.apiBaseUrl);
@@ -108,6 +129,7 @@ export class ProjectApi {
     if (!Number.isFinite(this.timeoutMs) || this.timeoutMs <= 0) throw new Error('Invalid timeout');
     this.searchService = new SearchService(http, this.base);
     this.projectsService = new ProjectsService(http, this.base);
+    this.layersService = new LayersService(http, this.base);
   }
 
   mapTileUrl(layerId: string, z: number, x: number, y: number): string {
@@ -240,11 +262,7 @@ export class ProjectApi {
   }
 
   get(projectId: string, options?: RequestOptions): Observable<ApiResponse<Project>> {
-    if (
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(projectId)
-    ) {
-      throw new Error('Invalid project ID');
-    }
+    assertProjectId(projectId);
     return this.request(
       this.projectsService.getProject(
         { projectId, xCorrelationId: correlation(options) },
@@ -254,6 +272,53 @@ export class ProjectApi {
         isProject(value) && value.id.toLowerCase() === projectId.toLowerCase(),
       [200],
     );
+  }
+
+  /** Lists the project's evidence layers in fixed bottom-to-top render order. */
+  layers(projectId: string, options?: RequestOptions): Observable<ApiResponse<ProjectLayers>> {
+    assertProjectId(projectId);
+    return this.request(
+      this.layersService.listProjectLayers(
+        { projectId, xCorrelationId: correlation(options) },
+        'response',
+      ),
+      (value): value is ProjectLayers =>
+        isProjectLayers(value) && value.projectId.toLowerCase() === projectId.toLowerCase(),
+      [200],
+    );
+  }
+
+  /** Persists one layer's visibility preference; idempotent, never retried automatically. */
+  setLayerVisibility(
+    projectId: string,
+    layerId: EvidenceLayerId,
+    visible: boolean,
+    options?: RequestOptions,
+  ): Observable<ApiResponse<ProjectLayer>> {
+    assertProjectId(projectId);
+    assertLayerId(layerId);
+    return this.request(
+      this.layersService.setProjectLayerVisibility(
+        {
+          projectId,
+          layerId: layerId as TransportLayerId,
+          layerVisibilityRequest: { visible },
+          xCorrelationId: correlation(options),
+        },
+        'response',
+      ),
+      (value): value is ProjectLayer =>
+        isProjectLayer(value) && value.id === layerId && value.visible === visible,
+      [200],
+      true,
+    );
+  }
+
+  /** Same-origin XYZ template for a drawable project layer. */
+  projectLayerTileTemplate(projectId: string, layerId: EvidenceLayerId): string {
+    assertProjectId(projectId);
+    assertLayerId(layerId);
+    return `${this.base}/projects/${projectId}/layers/${layerId}/tiles/{z}/{x}/{y}`;
   }
 
   private request<T>(

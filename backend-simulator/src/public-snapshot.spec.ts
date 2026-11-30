@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
+import { CAPTURE_EXTENT } from './capture-data.js';
 import { PUBLIC_SNAPSHOT } from './public-snapshot.js';
 import { routeRequest } from './server.js';
 
@@ -29,7 +30,7 @@ test('public capture bytes are unchanged and stay within the explicit two-MiB bu
   assert.equal(total, snapshot.responseBytes);
   assert.ok(total <= snapshot.byteBudget);
   assert.equal(PUBLIC_SNAPSHOT.parcels.length, 15);
-  assert.equal(PUBLIC_SNAPSHOT.streets.length, 15);
+  assert.equal(PUBLIC_SNAPSHOT.streets.length, 16);
 });
 test('public-vector tiles retain PRG attribution rather than claiming synthetic data', () => {
   const bobowa = PUBLIC_SNAPSHOT.localities.find((place) => place.id === '0417728');
@@ -98,4 +99,31 @@ test('house-number lookup honours actual SIMC and ULIC qualification despite fuz
   ) as { results: null; 'returned objects': number };
   assert.equal(raw.results, null);
   assert.equal(raw['returned objects'], 0);
+});
+test('Wydymaj, shown on the captured Ciężkowice map, is searchable with real house numbers', () => {
+  const street = routeRequest(
+    'GET',
+    '/api/v1/search?type=street&query=Wydy&localityId=0815239',
+    'public-snapshot',
+  );
+  const streets = street.body['candidates'] as { label: string; streetId: string }[];
+  assert.deepEqual(
+    streets.map((row) => [row.label, row.streetId]),
+    [['Wydymaj', '28615']],
+  );
+  const address = routeRequest(
+    'GET',
+    '/api/v1/search?type=address&query=21B&localityId=0815239&streetId=28615&streetName=Wydymaj',
+    'public-snapshot',
+  );
+  const rows = address.body['candidates'] as { label: string; center: [number, number] }[];
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0]?.label, 'Ciężkowice, Wydymaj 21B');
+  const [e, n] = rows[0]!.center;
+  assert.ok(
+    e > CAPTURE_EXTENT[0] &&
+      e < CAPTURE_EXTENT[2] &&
+      n > CAPTURE_EXTENT[1] &&
+      n < CAPTURE_EXTENT[3],
+  );
 });

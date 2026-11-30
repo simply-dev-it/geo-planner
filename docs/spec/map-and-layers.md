@@ -3,6 +3,8 @@
 ## Scope
 
 Current retained legacy application: visual comparison of one configured area.
+The Angular saved-project layer controls are described separately under
+[Replacement Application: Saved Project Layers](#replacement-application-saved-project-layers).
 The map and sidebar share a responsive workspace. On desktop both fit within
 the viewport and the sidebar scrolls independently; below 760 px they return
 to normal document flow. Presentation settings control sizes and labels.
@@ -77,6 +79,81 @@ completeness or survey-grade position. Full safety meaning belongs to the
 
 If the external geometry runtime cannot load, interactive geometry and related
 controls do not initialize and no dedicated offline explanation appears.
+
+## Replacement Application: Saved Project Layers
+
+Runtime: Angular with the offline fixture simulator. Opening a saved project
+shows two collapsible bars beside the bounded project map: **Warstwy** (open)
+and **Źródła i ograniczenia** (collapsed). Desktop places them in a right column;
+below 760 px they form a bottom sheet of at most half the map height. Each bar
+scrolls internally and the layer list keeps priority for space. A collapsed bar
+shrinks to its header height; the title card and both bars always share one
+width (320 px on desktop). The project creator map shows one short attribution line
+of provider names (e.g. "© GUGiK"), with full texts on hover.
+
+The panel lists ten evidence layers, top-most first: **Działki projektu**,
+**Kanalizacja**, **Wodociąg**, **Sieć elektroenergetyczna**, **Nazwy ulic i
+adresy GUGiK**, **Użytki i klasy gruntów**, **Budynki i numery EGiB**, **OUZ**,
+**Strefy planu ogólnego** and **Ortofotomapa**. Drawing order is the reverse,
+with the neutral base map below every evidence layer and project parcels on
+top. Users cannot reorder layers or change opacity.
+
+- Defaults: ortho, project parcels, EGiB and planning zones visible; land
+  classes, OUZ, addresses and utilities hidden.
+- Each row is one line: a labelled native checkbox (pointer or Space), a legend
+  swatch in the colours the layer draws (photo, zone fills, dashed OUZ outline,
+  red building outline, coloured network lines, parcel outline), the name and a
+  status icon. A layer that cannot draw is dimmed and its swatch greyed.
+- Status icons have distinct shapes, not only colours: **Gotowa** (check),
+  **Nieaktualna** (exclamation), **W przygotowaniu** (clock), **Brak pokrycia**
+  (dashed circle), **Niedostępna** (crossed circle), **Błąd źródła** and
+  **Błąd obrazu** (cross). The icon is the only place with per-layer detail: on
+  hover, focus or tap its tooltip shows the status name, the server explanation,
+  that nothing is drawn for a switched-on layer that cannot draw, what the
+  layer shows, its dataset with source and acquisition dates, and its own
+  warnings. Escape, blur, outside tap or scroll closes it. The status, plus the
+  nothing-drawn note, is the checkbox's accessible description.
+- **Źródła i ograniczenia** gathers everything else in one place. Its header
+  shows the number of notices before expanding. Sections by notice type; the
+  two notice sections show counts that add up to the header number: **Ostrzeżenia warstw** (each distinct warning once, followed
+  by the layers it applies to), **Ograniczenia projektu** (the preview confirms
+  neither boundaries nor legal status, plus project limitations) and **Źródła**
+  (parcel provider with source date or "nieznany", and the full attribution of
+  every drawn map layer). The saved map has no separate attribution line, and
+  layer tips do not repeat warnings. Missing values are shown as missing.
+- A visibility change is saved for the project before the switch changes; the
+  row is disabled while saving. A failed save keeps the previous value and shows
+  a per-row error. Reopening the project restores saved choices. There are no
+  user accounts, so choices belong to the project, not a person.
+- A failing layer list shows an alert with **Spróbuj ponownie**; the project map,
+  title and parcels remain usable. Imagery that fails to load marks only that
+  layer as **Błąd obrazu**.
+
+The map cannot zoom in further than half the finest resolution of a drawable
+raster layer (at most 2× magnification), so labels baked into WMS images stay
+legible. The base map contains no imagery; the orthophoto is only a layer.
+
+Simulator coverage is deliberately limited. Around the Ciężkowice sample parcels
+a one-off GUGiK capture (512 × 512 m, 2026-11-29) makes every layer ready: the
+orthophoto at 0.5 m/px; EGiB, land classes, addresses and the three utility
+networks at 0.25 m/px; plan zones and OUZ from the 2026-06-17 general plan GML.
+WMS images carry no source data date, so it is shown as unknown. Real sample
+areas outside the capture show **Brak pokrycia**; saved project parcels are
+always ready. Fictional areas show a
+fixed set of synthetic states (EGiB ready, OUZ stale, planning failed, addresses
+pending, ortho and land classes without coverage, utilities unavailable) to
+exercise the interface. Readiness is reported, not produced: there is no
+acquisition or refresh action. Layer previews keep the interpretation limits
+above; planning, utility and cadastral previews do not establish rights,
+completeness or boundaries. Feature selection and inspection of these layers
+are not available. Visibility choices are lost when the simulator restarts.
+
+Evidence: [saved project page](../../frontend/src/app/features/project-detail/project-detail-page.ts),
+[layer state](../../frontend/src/app/features/project-detail/project-detail-state.ts),
+[layer panel](../../frontend/projects/ui/src/lib/layer-panel/layer-panel.ts),
+[simulator layers](../../backend-simulator/src/project-layers.ts) and browser
+journeys in [the interactive project tests](../../frontend/e2e/interactive-project.spec.ts).
+Expected outcomes remain in [LAYER-001](../requirements/layer-viewing.md#layer-001--open-and-control-project-evidence-layers).
 
 ## Evidence
 
