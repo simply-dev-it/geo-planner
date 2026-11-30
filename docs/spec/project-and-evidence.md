@@ -146,13 +146,15 @@ A valid area can be reviewed without selected parcel subjects. The action is
 **Podgląd obszaru** in that case and the summary says **Bez wybranych działek**;
 this describes user selection, not the absence of parcels in the real world.
 Preview validates the exact rectangle/selection and frames the map for review.
+It also shows the [project size summary](map-and-layers.md#project-size).
 The user provides a project name and explicitly saves. The parcel list and map
 are read-only in preview, with no removal actions. To change geometry or subjects,
 the user returns to editing, which invalidates preview; name changes are independently validated at save. Source,
 date, CRS, legend and uncertainty are available through compact details. Saved
 projects show a bounded map cutout, title, dimensions and optional source details.
 Imagery and parcel rendering are clipped to the saved rectangle. Pan and zoom
-stay within that frame; zooming out cannot return to the national map. The
+stay around that frame, extended by the area panels cover; zooming out cannot
+return to the national map. The
 current cutout reloads the available fixture tiles rather than storing an immutable image
 snapshot. Persisted source snapshots, layer composition and private planning
 drawings are subsequent acquisition/sketch capabilities.

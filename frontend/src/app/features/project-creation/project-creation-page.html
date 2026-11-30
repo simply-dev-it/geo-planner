@@ -138,6 +138,18 @@
             ><span class="text-xs text-emerald-800"
               >{{ state.selectionSummary() }} · obszar gotowy</span
             >
+            @if (state.areaSummary(); as summary) {
+              <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-3 text-xs text-emerald-900">
+                <dt>Powierzchnia obszaru</dt>
+                <dd class="text-right font-semibold">{{ summary.area }}</dd>
+                @if (summary.parcels) {
+                  <dt>Działki (z geometrii)</dt>
+                  <dd class="text-right font-semibold">{{ summary.parcels }}</dd>
+                  <dt>Margines od działek</dt>
+                  <dd class="text-right">{{ summary.margin }}</dd>
+                }
+              </dl>
+            }
           </div>
           @if (previewWarnings()) {
             <p class="rounded-md bg-amber-50 p-3 text-xs text-amber-900">
@@ -266,8 +278,8 @@
       <div class="source-popover">
         <strong>Mapa poglądowa</strong>
         <p>
-          Szare: orientacyjne obrysy działek. Pomarańczowe: wybrane działki. Zielone przerywane:
-          propozycje. Niebieski: obszar projektu.
+          Szare: orientacyjne obrysy działek. Różowe z białą obwódką: wybrane działki. Zielone
+          przerywane: propozycje. Niebieski: obszar projektu.
         </p>
         @if (state.preview()?.provenance ?? state.contextProvenance(); as provenance) {
           <p>

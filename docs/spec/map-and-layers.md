@@ -83,12 +83,17 @@ controls do not initialize and no dedicated offline explanation appears.
 ## Replacement Application: Saved Project Layers
 
 Runtime: Angular with the offline fixture simulator. Opening a saved project
-shows two collapsible bars beside the bounded project map: **Warstwy** (open)
-and **Źródła i ograniczenia** (collapsed). Desktop places them in a right column;
-below 760 px they form a bottom sheet of at most half the map height. Each bar
+shows three collapsible bars beside the bounded project map: **Działki** (open),
+**Warstwy** (open) and **Źródła i ograniczenia** (collapsed). Desktop places
+**Działki** under the title card on the left and the other two in a right column;
+below 760 px all three form a bottom sheet of about half the map height in which
+only one bar is open at a time. Each bar
 scrolls internally and the layer list keeps priority for space. A collapsed bar
-shrinks to its header height; the title card and both bars always share one
-width (320 px on desktop). The project creator map shows one short attribution line
+shrinks to its header height; the title card and all bars share one
+width (320 px on desktop). The project is framed in the space that panels leave
+free: below 760 px and from a map width of 1100 px. Between those widths panels
+cover part of the map. Resizing the window without crossing 760 px keeps the
+earlier framing. The project creator map shows one short attribution line
 of provider names (e.g. "© GUGiK"), with full texts on hover.
 
 The panel lists ten evidence layers, top-most first: **Działki projektu**,
@@ -145,15 +150,55 @@ pending, ortho and land classes without coverage, utilities unavailable) to
 exercise the interface. Readiness is reported, not produced: there is no
 acquisition or refresh action. Layer previews keep the interpretation limits
 above; planning, utility and cadastral previews do not establish rights,
-completeness or boundaries. Feature selection and inspection of these layers
-are not available. Visibility choices are lost when the simulator restarts.
+completeness or boundaries. Features of the raster layers, including plan zones
+and OUZ, cannot be selected or inspected; parcels can, as described below.
+Visibility choices are lost when the simulator restarts.
+
+### Project size
+
+The title card shows the project rectangle's side lengths and area in hectares
+and, when the project has parcels, their summed area from geometry and the
+margin between the parcels' common envelope and the rectangle: one value when
+all four sides agree within 0.1 m, the smallest one otherwise, or that parcels
+extend outside the area. The creator preview shows the same summary. Areas subtract holes and are corrected for the EPSG:2180
+scale; they are indicative and count whole parcels, also when the rectangle cuts
+them. Side lengths and margins are EPSG:2180 grid distances.
+
+### Parcel inspection
+
+- **Działki** lists project parcels and, separately, neighbouring parcels that
+  intersect the project rectangle. Neighbours are read once each time a project
+  opens and are not saved. Loading, incomplete, empty, unavailable and failed
+  results have separate messages; a failure offers **Spróbuj ponownie** and never
+  blocks the project. At most 100 parcels are returned, project parcels included.
+- A parcel is chosen from its geometry, its map label (project parcels) or the
+  list, and all three show the same choice. Labels and list rows are native
+  buttons (Enter or Space). Repeating the choice, **Escape** in the list or on the
+  map, or the close button clears it. Project parcels win over neighbours, holes
+  belong to the parcel inside them, and parcels that are not drawn cannot be hit.
+  Labels of parcels drawn very small, or whose label point lies outside the
+  project, are omitted; the list remains.
+- Details separate **Dane źródłowe** (location, full identifier, source, data
+  date, when it was read) from **Wyliczone z geometrii** (indicative area) and
+  state whether it is a project parcel or a neighbour. Missing values are shown
+  as missing. No official area and no user-authored parcel data exist.
+- The choice survives layer toggling, pan and zoom, and is not saved. Hiding
+  **Działki projektu** keeps only the chosen parcel drawn and does not change the
+  saved visibility. Below 760 px choosing on the map opens **Działki**.
+- Project parcels have a magenta outline with a white casing and no fill, also in
+  the creator and the layer swatch; the chosen parcel is thicker with a light
+  magenta fill; neighbours have a thin dashed outline. Neighbour source and
+  limitations appear in **Źródła i ograniczenia**.
 
 Evidence: [saved project page](../../frontend/src/app/features/project-detail/project-detail-page.ts),
 [layer state](../../frontend/src/app/features/project-detail/project-detail-state.ts),
+[parcel inspection](../../frontend/src/app/features/project-detail/parcel-inspection-state.ts),
+[parcel geometry](../../frontend/src/app/core/map/parcel-geometry.ts),
 [layer panel](../../frontend/projects/ui/src/lib/layer-panel/layer-panel.ts),
 [simulator layers](../../backend-simulator/src/project-layers.ts) and browser
 journeys in [the interactive project tests](../../frontend/e2e/interactive-project.spec.ts).
-Expected outcomes remain in [LAYER-001](../requirements/layer-viewing.md#layer-001--open-and-control-project-evidence-layers).
+Expected outcomes remain in [LAYER-001](../requirements/layer-viewing.md#layer-001--open-and-control-project-evidence-layers)
+and [LAYER-002](../requirements/layer-viewing.md#layer-002--inspect-a-parcel).
 
 ## Evidence
 

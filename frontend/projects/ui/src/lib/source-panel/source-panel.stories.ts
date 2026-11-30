@@ -49,4 +49,4 @@ const meta: Meta<SourcePanel> = {
 export default meta;
 type Story = StoryObj<SourcePanel>;
 export const Collapsed: Story = {};
-export const Expanded: Story = { args: { expanded: true } };
+export const Expanded: Story = { args: { open: true } };

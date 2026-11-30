@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 
 import { HelpTip } from '../help-tip/help-tip';
 
@@ -326,7 +326,7 @@ export class LayerPanel {
   readonly error = input<string | null>(null);
   readonly visibilityChanged = output<LayerVisibilityChange>();
   readonly retried = output<void>();
-  protected readonly open = signal(true);
+  readonly open = model(true);
 
   protected statusLabel(status: LayerRowStatus): string {
     return STATUS_LABELS[status];

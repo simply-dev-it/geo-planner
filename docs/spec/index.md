@@ -14,7 +14,7 @@ accepted requirements are not proof of delivered functionality.
 | Retained Python/HTML application | Draw, inspect, remove, persist, and export private sketches | [Sketches](sketches.md) |
 | Angular replacement | Open the project workspace and see an unexpected-error alert | Replacement entry below |
 | Angular with fixture simulator | Locate sampled public or fictional places and parcels, select an area, preview, create and reopen an in-memory project | [Project and evidence preparation](project-and-evidence.md#replacement-application-simulator-slice) |
-| Angular with fixture simulator | See evidence-layer readiness and provenance on a saved project and persist layer visibility | [Saved project layers](map-and-layers.md#replacement-application-saved-project-layers) |
+| Angular with fixture simulator | See evidence-layer readiness and provenance on a saved project and persist layer visibility; inspect project and neighbouring parcels | [Saved project layers](map-and-layers.md#replacement-application-saved-project-layers) |
 
 These are functional responsibilities, not separate domains, services, or
 necessarily separate screens. The legacy views share one map workspace.

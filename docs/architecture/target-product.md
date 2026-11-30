@@ -152,6 +152,19 @@ the API and applied after confirmation. The map adapter adds one clipped tile
 overlay per ready or stale raster layer, between the base map and parcel
 vectors, and reports tile failures per layer. Overlay tiles use project-scoped
 product-grid paths built from IDs, never server-supplied URLs.
+`ParcelInspectionState` separately owns the transient parcel selection and one
+neighbour read per opened project, so its failure cannot affect layers. It reuses
+the bounded intersection operation and persists nothing. The map adapter draws
+the emphasis in its own layer, independent of project-parcel visibility. The
+constrained map extent grows by the area that panels cover, because OpenLayers'
+extent constraint ignores view padding. Project parcels use one shared style: a
+magenta line with a white casing and no fill. On the captured orthophoto with plan
+zones (2026-11-30, 1651 outline points) no tested single hue other than white
+reached 3:1 contrast, while a white casing did at the tenth percentile; a fill
+would tint the zones beneath it.
+Derived areas divide planar EPSG:2180 area by the squared projection scale. The
+captured EGiB responses leave the official area field (`POLE_EWIDENYJNE`) empty,
+so no official value is presented.
 
 An independent debounced/cancellable viewport stream reuses bounded parcel
 intersection reads for faint outlines before selection (maximum 2 × 2 km and

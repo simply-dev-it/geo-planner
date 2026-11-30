@@ -267,7 +267,7 @@ test('area selection and fit are explicit, review is read-only, and save opens a
   await expect(page.getByRole('heading', { name: 'Projekt zapisany' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('region', { name: 'Mapa zapisanego projektu' })).toBeVisible();
-  await expect(page.getByText(/Wycinek projektu/)).toBeVisible();
+  await expect(page.getByText('Obszar projektu', { exact: true })).toBeVisible();
   await page.getByTitle('Zoom out', { exact: true }).click({ clickCount: 6 });
   await page.screenshot({ path: 'test-results/workspace-saved.png', animations: 'disabled' });
 });
@@ -393,6 +393,10 @@ test('captured Ciezkowice lookup shows the real base map and parcels, then adds 
   await expect(page.getByText('Wczytywanie obrysów działek…')).toHaveCount(0);
   await page.screenshot({ path: 'test-results/workspace-ciezkowice.png', animations: 'disabled' });
   await preview(page, 'Ciężkowice');
+  const summary = page.getByLabel('Podsumowanie podglądu');
+  await expect(summary).toContainText('Działki (z geometrii)');
+  await expect(summary).toContainText('0,93 ha');
+  await expect(summary).toContainText('100 m z każdej strony');
   await page.getByRole('button', { name: 'Zapisz projekt', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Mapa zapisanego projektu' })).toBeVisible();
   await expect(page.locator('.map-attribution')).toHaveCount(0);
@@ -584,4 +588,121 @@ test('finds Wydymaj, the street shown on the captured Ciezkowice map, down to a 
   await page.locator('.search-row').click();
   await base;
   await page.screenshot({ path: 'test-results/search-wydymaj.png', animations: 'disabled' });
+});
+
+test('inspects project and neighbouring parcels from the map, labels and lists', async ({
+  page,
+}) => {
+  const request = {
+    parcelIds: ['1089', '1092/2', '1095/1', '1174'].map((number) => `121601_4.0001.${number}`),
+    workingExtent: {
+      crs: 'EPSG:2180',
+      axisOrder: 'easting-northing',
+      bounds: [642476.154, 213574.011, 642856.193, 213994.779],
+    },
+  };
+  const ready = await page.request.post('/api/v1/projects/previews', { data: request });
+  const { previewFingerprint } = await ready.json();
+  const created = await page.request.post('/api/v1/projects', {
+    data: { name: 'Ciężkowice działki', ...request, previewFingerprint },
+    headers: { 'Idempotency-Key': crypto.randomUUID() },
+  });
+  const { id } = await created.json();
+  const reads: string[] = [];
+  page.on('request', (r) => {
+    if (new URL(r.url()).pathname === '/api/v1/parcels/intersections') reads.push(r.url());
+  });
+  await page.goto(`/projects/${id}`);
+
+  const title = page.locator('.title-card');
+  await expect(title).toContainText('380 × 421 m · 16,0 ha');
+  await expect(title).toContainText('2,62 ha');
+  await expect(title).toContainText('20 m z każdej strony');
+  const panel = page.locator('gp-parcel-panel');
+  const subjects = panel.getByRole('list', { name: 'Działki projektu' });
+  const neighbours = panel.getByRole('list', { name: 'Sąsiednie działki' });
+  await expect(subjects.getByRole('button')).toHaveCount(4);
+  await expect(neighbours.getByRole('button')).toHaveCount(8);
+  await expect(panel.getByRole('status')).toContainText('Lista niepełna');
+
+  // List, label and geometry share one selection; Enter and Space activate targets.
+  const details = panel.locator('[data-selected-parcel]');
+  const label = page.getByRole('button', { name: 'Działka 1174', exact: true });
+  await subjects.getByRole('button', { name: '1174', exact: true }).press('Enter');
+  await expect(details).toContainText('121601_4.0001.1174');
+  await expect(label).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(details).toHaveCount(0);
+  await label.press('Space');
+  await expect(subjects.getByRole('button', { name: '1174', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await label.press('Enter');
+  await expect(details).toHaveCount(0);
+  await label.press('Enter');
+  await expect(details).toHaveCount(1);
+  await label.press('Escape');
+  await expect(details).toHaveCount(0);
+
+  // The map click lands beside the label of 1095/1, inside its geometry.
+  const box = (await page
+    .getByRole('button', { name: 'Działka 1095/1', exact: true })
+    .boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height + 8);
+  await expect(details).toContainText('Działka 1095/1');
+  await expect(details).toContainText('Wyliczone z geometrii');
+  await expect(details).toContainText('0,93 ha');
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path: 'test-results/parcels-desktop.png', animations: 'disabled' });
+
+  // Selection survives layer toggling and navigation; hiding keeps the saved choice.
+  await page.getByRole('checkbox', { name: 'Strefy planu ogólnego' }).click();
+  await page.getByRole('checkbox', { name: 'Działki projektu' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Działki projektu' })).not.toBeChecked();
+  await page.getByTitle('Zoom in', { exact: true }).click();
+  await expect(details).toContainText('Działka 1095/1');
+  await neighbours.getByRole('button', { name: '1092/1', exact: true }).click();
+  await expect(details).toContainText('Działka sąsiednia — spoza projektu');
+  await expect(page.getByRole('checkbox', { name: 'Działki projektu' })).not.toBeChecked();
+  expect(reads).toHaveLength(1);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('gp-layer-panel').getByRole('checkbox')).toHaveCount(0);
+  await expect(details).toBeVisible();
+  // A new layout frames the whole project again, between the title card and the sheet.
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path: 'test-results/parcels-mobile-framed.png', animations: 'disabled' });
+  const sheetTop = (await page.locator('.parcel-card').boundingBox())!.y;
+  expect(sheetTop).toBeGreaterThan(844 / 2);
+  await page.locator('gp-layer-panel').getByRole('button', { name: 'Warstwy' }).click();
+  await expect(details).toHaveCount(0);
+  await page.getByRole('checkbox', { name: 'Działki projektu' }).click();
+  await page.getByRole('button', { name: 'Działki', exact: true }).click();
+  await expect(details).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({ path: 'test-results/parcels-mobile.png', animations: 'disabled' });
+});
+
+test('a failing neighbour read keeps the project parcels usable and can be retried', async ({
+  page,
+}) => {
+  await page.goto('/projects/new');
+  await chooseParcel(page);
+  await page.getByRole('button', { name: 'Dopasuj do działek', exact: true }).click();
+  await preview(page, 'Projekt bez sąsiadów');
+  let failures = 1;
+  await page.route('**/api/v1/parcels/intersections', (route) =>
+    // The creator reads outlines with the same operation; fail only the saved project's read.
+    new URL(page.url()).pathname !== '/projects/new' && failures-- > 0
+      ? route.fulfill({ status: 503, contentType: 'application/problem+json', body: '{}' })
+      : route.fallback(),
+  );
+  await page.getByRole('button', { name: 'Zapisz projekt', exact: true }).click();
+  const panel = page.locator('gp-parcel-panel');
+  await expect(panel).toContainText('Nie udało się wczytać sąsiednich działek.');
+  await panel.getByRole('button', { name: '101/1', exact: true }).click();
+  await expect(panel.locator('[data-selected-parcel]')).toBeVisible();
+  await panel.getByRole('button', { name: 'Spróbuj ponownie' }).click();
+  await expect(panel.getByRole('list', { name: 'Sąsiednie działki' })).toBeVisible();
 });

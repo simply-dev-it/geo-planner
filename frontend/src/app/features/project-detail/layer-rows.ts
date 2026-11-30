@@ -1,5 +1,7 @@
-import { EvidenceLayerId, Project, ProjectLayer } from 'geo-planner-api';
+import { EvidenceLayerId, Project, ProjectLayer, Provenance } from 'geo-planner-api';
 import { LayerLegend, LayerRow, NoticeSection } from 'ui';
+
+import { PARCEL_COLOR } from '../../core/map/parcel-colors';
 
 /** Plain-language meaning of each catalogue layer. */
 const DESCRIPTIONS: Record<EvidenceLayerId, string> = {
@@ -26,7 +28,7 @@ const LEGENDS: Record<EvidenceLayerId, LayerLegend> = {
   power: { kind: 'line', color: '#f00000' },
   water: { kind: 'line', color: '#8080f0' },
   sewer: { kind: 'line', color: '#a07050' },
-  parcels: { kind: 'outline', color: '#a65b00' },
+  parcels: { kind: 'outline', color: PARCEL_COLOR },
 };
 
 /**
@@ -70,6 +72,7 @@ export function noticeSections(
   project: Project,
   layers: readonly ProjectLayer[],
   attributions: readonly string[],
+  neighbours: Provenance | null = null,
 ): NoticeSection[] {
   const warnings = new Map<string, string[]>();
   for (const layer of [...layers].reverse())
@@ -90,7 +93,9 @@ export function noticeSections(
       counted: true,
       items: [
         { text: 'Podgląd poglądowy — nie potwierdza granic ani stanu prawnego.' },
-        ...p.limitations.map((text) => ({ text })),
+        ...[...new Set([...p.limitations, ...(neighbours?.limitations ?? [])])].map((text) => ({
+          text,
+        })),
       ],
     },
     {
@@ -98,6 +103,14 @@ export function noticeSections(
       title: 'Źródła',
       items: [
         { text: `Działki: ${p.provider}`, detail: `stan danych ${p.sourceDataDate ?? 'nieznany'}` },
+        ...(neighbours
+          ? [
+              {
+                text: `Sąsiednie działki: ${neighbours.provider}`,
+                detail: `stan danych ${neighbours.sourceDataDate ?? 'nieznany'}`,
+              },
+            ]
+          : []),
         ...attributions.map((text) => ({ text })),
       ],
     },
