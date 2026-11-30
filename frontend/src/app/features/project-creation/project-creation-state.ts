@@ -60,10 +60,10 @@ export class ProjectCreationState {
   private readonly _locatedParcel = signal<ResolvedParcel | null>(null);
   readonly locatedParcel = this._locatedParcel.asReadonly();
   private readonly _mapIntent = signal(false);
-  readonly canAddLocated = computed(
-    () =>
-      !!this._locatedParcel() && !this._selected().some((p) => p.id === this._locatedParcel()!.id),
-  );
+  readonly canAddLocated = computed(() => {
+    const located = this._locatedParcel();
+    return !!located && !this._selected().some((p) => p.id === located.id);
+  });
   private readonly _query = signal<SearchState>({ ...emptySearch });
   readonly query = this._query.asReadonly();
   private readonly _results = signal<SearchCandidate[]>([]);
@@ -83,7 +83,10 @@ export class ProjectCreationState {
   readonly selected = this._selected.asReadonly();
   private readonly _bounds = signal<Bounds | null>(null);
   readonly bounds = this._bounds.asReadonly();
-  readonly areaInvalid = computed(() => !!this._bounds() && !validWorkingArea(this._bounds()!));
+  readonly areaInvalid = computed(() => {
+    const bounds = this._bounds();
+    return !!bounds && !validWorkingArea(bounds);
+  });
   readonly areaError = computed(() =>
     this.areaInvalid() ? 'Obszar przekracza limit 2 × 2 km lub ma nieprawidłowy kształt.' : null,
   );
@@ -377,7 +380,8 @@ export class ProjectCreationState {
   }
   private beginLookup(auto: boolean) {
     this._submitted.set(true);
-    if (this._query().inMap && (!this._viewport() || !validWorkingArea(this._viewport()!))) {
+    const viewport = this._viewport();
+    if (this._query().inMap && (!viewport || !validWorkingArea(viewport))) {
       this._contextPrompt.set('Przybliż mapę do obszaru nie większego niż 2 × 2 km.');
       this._loading.set(false);
       return;

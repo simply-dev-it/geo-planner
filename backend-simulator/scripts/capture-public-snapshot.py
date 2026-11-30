@@ -41,6 +41,8 @@ def fetch(name, base, params):
         return data
     except Exception as error:
         record['error']=str(error);manifest.append(record);return None
+
+
 UUG='https://services.gugik.gov.pl/uug/'
 STREETS='https://mapy.geoportal.gov.pl/wss/ext/wfs/KrajowaIntegracjaNumeracjiAdresowej'
 PARCELS='https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza'

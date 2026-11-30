@@ -259,7 +259,7 @@ describe('ProjectCreationState', () => {
     state.go(1);
     expect(state.step()).toBe(1);
   });
-  it('locates a full identity in search and adds it only by explicit selection in project stage two', async () => {
+  it('locates a full identity in search and adds it only by explicit selection in project stage two', () => {
     state.openLookup('identifier');
     state.search({ ...state.query(), query: parcel.id, parcelText: parcel.id });
     const req = http.expectOne((r) => r.url === '/api/v1/search');
@@ -518,7 +518,7 @@ describe('ProjectCreationState', () => {
     expect(state.dimensions()).toBe('500 × 500 m');
     discover();
   });
-  it('keeps zero-parcel area selection keyboard compatible and persists only preferences', async () => {
+  it('keeps zero-parcel area selection keyboard compatible and persists only preferences', () => {
     state.startMapSelection();
     state.setBounds([100300, 200350, 100700, 200650]);
     discover();
