@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+import { MIN_DESKTOP } from './e2e/viewports';
+
 const frontendPort = process.env['PLAYWRIGHT_FRONTEND_PORT'] ?? '4200';
 const frontendUrl = `http://127.0.0.1:${frontendPort}`;
 const simulatorPort = '4301';
@@ -18,7 +20,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...devices['Desktop Chrome'], viewport: MIN_DESKTOP },
     },
   ],
   webServer: [

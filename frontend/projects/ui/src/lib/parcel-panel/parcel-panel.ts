@@ -3,6 +3,7 @@ import {
   Component,
   ElementRef,
   afterRenderEffect,
+  computed,
   inject,
   input,
   model,
@@ -48,84 +49,119 @@ let nextId = 0;
         [attr.aria-controls]="listId"
         (click)="open.set(!open())"
       >
-        <span>{{ title() }}</span>
+        <span class="flex items-center gap-2">
+          {{ title() }}
+          @if (count()) {
+            <span
+              class="rounded-full bg-stone-100 px-1.5 text-[11px] leading-4 font-semibold text-stone-700"
+              [attr.aria-label]="count() + ' ' + parcelWord()"
+              >{{ count() }}</span
+            >
+          }
+        </span>
         <span aria-hidden="true">{{ open() ? '▾' : '▸' }}</span>
       </button>
       @if (open()) {
-        <div #body [id]="listId" class="min-h-0 overflow-auto px-3 pb-2">
-          <div aria-live="polite">
-            @if (details(); as item) {
-              <article
-                class="mb-2 rounded-lg border border-[#c2187a] bg-white px-3 py-2 text-xs"
-                [attr.data-selected-parcel]="item.id"
-              >
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <h2 class="text-sm font-semibold text-stone-900">{{ item.title }}</h2>
-                    <p class="text-stone-600">{{ item.role }}</p>
-                  </div>
-                  <button
-                    type="button"
-                    class="px-1 text-base leading-none text-stone-600"
-                    aria-label="Zamknij szczegóły działki"
-                    (click)="clear()"
-                  >
-                    ×
-                  </button>
-                </div>
-                @for (section of item.sections; track section.title) {
-                  <h3 class="mt-2 border-t border-stone-200 pt-1.5 font-semibold text-stone-600">
-                    {{ section.title }}
-                  </h3>
-                  <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5">
-                    @for (row of section.rows; track row.label) {
-                      <dt class="text-stone-600">{{ row.label }}</dt>
-                      <dd class="text-right wrap-break-word text-stone-900">{{ row.value }}</dd>
-                    }
-                  </dl>
-                }
-              </article>
-            }
-          </div>
-          <h3 class="mt-1 mb-1 text-xs font-semibold text-stone-600">
-            Działki projektu ({{ rows().length }})
-          </h3>
-          @if (rows().length) {
-            <gp-parcel-list
-              label="Działki projektu"
-              [rows]="rows()"
-              [selectable]="true"
-              [selectedId]="details()?.id ?? null"
-              (acted)="chosen.emit($event)"
-            />
-          } @else {
-            <p class="text-xs text-stone-600">Projekt nie ma wybranych działek.</p>
-          }
-          <h3 class="mt-3 mb-1 text-xs font-semibold text-stone-600">
-            Sąsiednie działki{{ neighbours().length ? ' (' + neighbours().length + ')' : '' }}
-          </h3>
-          @if (notice(); as item) {
-            <p
-              role="status"
-              class="mb-1 text-xs"
-              [class]="item.tone === 'warning' ? 'text-amber-900' : 'text-stone-600'"
+        <div
+          #body
+          [id]="listId"
+          class="min-h-32 shrink-[1000] overflow-auto px-3 pb-2 text-xs max-[759px]:min-h-14"
+        >
+          <details
+            class="group border-t border-stone-100 py-1.5"
+            data-parcel-section="project"
+            open
+          >
+            <summary
+              class="flex cursor-pointer list-none items-center gap-2 font-semibold text-stone-800 [&::-webkit-details-marker]:hidden"
             >
-              {{ item.text }}
-              @if (item.retry) {
-                <button type="button" class="font-semibold underline" (click)="retried.emit()">
-                  Spróbuj ponownie
-                </button>
+              <span aria-hidden="true" class="text-stone-400 group-open:rotate-90">▸</span>
+              <span class="flex-1">Działki projektu</span>
+              <span class="font-normal text-stone-500">{{ rows().length }}</span>
+            </summary>
+            <div class="mt-1.5">
+              @if (rows().length) {
+                <gp-parcel-list
+                  label="Działki projektu"
+                  [rows]="rows()"
+                  [selectable]="true"
+                  [selectedId]="selectedId()"
+                  (acted)="chosen.emit($event)"
+                />
+              } @else {
+                <p class="text-stone-600">Projekt nie ma wybranych działek.</p>
               }
-            </p>
-          }
-          @if (neighbours().length) {
-            <gp-parcel-list
-              label="Sąsiednie działki"
-              [rows]="neighbours()"
-              [selectable]="true"
-              [selectedId]="details()?.id ?? null"
-              (acted)="chosen.emit($event)"
-            />
+            </div>
+          </details>
+          <details class="group border-t border-stone-100 py-1.5" data-parcel-section="neighbours">
+            <summary
+              class="flex cursor-pointer list-none items-center gap-2 font-semibold text-stone-800 [&::-webkit-details-marker]:hidden"
+            >
+              <span aria-hidden="true" class="text-stone-400 group-open:rotate-90">▸</span>
+              <span class="flex-1">Sąsiednie działki</span>
+              @if (neighbours().length) {
+                <span class="font-normal text-stone-500">{{ neighbours().length }}</span>
+              }
+            </summary>
+            <div class="mt-1.5">
+              @if (notice(); as item) {
+                <p
+                  role="status"
+                  class="mb-1"
+                  [class]="item.tone === 'warning' ? 'text-amber-900' : 'text-stone-600'"
+                >
+                  {{ item.text }}
+                  @if (item.retry) {
+                    <button type="button" class="font-semibold underline" (click)="retried.emit()">
+                      Spróbuj ponownie
+                    </button>
+                  }
+                </p>
+              }
+              @if (neighbours().length) {
+                <gp-parcel-list
+                  label="Sąsiednie działki"
+                  [rows]="neighbours()"
+                  [selectable]="true"
+                  [selectedId]="selectedId()"
+                  (acted)="chosen.emit($event)"
+                />
+              }
+            </div>
+          </details>
+        </div>
+        <div #card class="min-h-0 overflow-auto" aria-live="polite">
+          @if (details(); as item) {
+            <article
+              class="mx-3 mt-1 mb-2 rounded-lg border border-[#c2187a] bg-white px-3 py-2 text-xs"
+              [attr.data-selected-parcel]="item.id"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-semibold text-stone-900">{{ item.title }}</h2>
+                  <p class="text-stone-600">{{ item.role }}</p>
+                </div>
+                <button
+                  type="button"
+                  class="px-1 text-base leading-none text-stone-600"
+                  aria-label="Zamknij szczegóły działki"
+                  (click)="clear()"
+                >
+                  ×
+                </button>
+              </div>
+              @for (section of item.sections; track section.title) {
+                <h3 class="mt-2 border-t border-stone-200 pt-1.5 font-semibold text-stone-600">
+                  {{ section.title }}
+                </h3>
+                <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5">
+                  @for (row of section.rows; track row.label) {
+                    <dt class="text-stone-600">{{ row.label }}</dt>
+                    <dd class="text-right wrap-break-word text-stone-900">{{ row.value }}</dd>
+                  }
+                </dl>
+              }
+            </article>
           }
         </div>
       }
@@ -143,13 +179,24 @@ export class ParcelPanel {
   readonly cleared = output<void>();
   readonly retried = output<void>();
   protected readonly listId = `gp-parcel-panel-${nextId++}`;
+  protected readonly selectedId = computed(() => this.details()?.id ?? null);
+  protected readonly count = computed(() => this.rows().length + this.neighbours().length);
   private readonly body = viewChild<ElementRef<HTMLElement>>('body');
+  private readonly card = viewChild<ElementRef<HTMLElement>>('card');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
-    // Details open above the lists, so bring them into view for every new selection.
+    // A new choice, e.g. from the map, opens its sublist and keeps the row above the details.
     afterRenderEffect(() => {
-      if (this.details()?.id) this.body()?.nativeElement.scrollTo?.({ top: 0 });
+      const id = this.selectedId();
+      const body = this.body()?.nativeElement;
+      if (!id || !body) return;
+      const row = this.row(id);
+      const section = row?.closest('details');
+      if (section) section.open = true;
+      const card = this.card()?.nativeElement;
+      if (card) card.scrollTop = 0;
+      reveal(body, row);
     });
   }
 
@@ -157,10 +204,34 @@ export class ParcelPanel {
   protected clear(): void {
     const id = this.details()?.id;
     if (!id) return;
-    const row = [...this.host.nativeElement.querySelectorAll<HTMLElement>('[data-parcel-id]')].find(
-      (node) => node.dataset['parcelId'] === id,
-    );
-    row?.querySelector('button')?.focus({ preventScroll: true });
+    const row = this.row(id);
+    const section = row?.closest('details');
+    const target =
+      section && !section.open ? section.querySelector('summary') : row?.querySelector('button');
+    target?.focus({ preventScroll: true });
     this.cleared.emit();
   }
+
+  /** Polish plural of "działka" for the badge's accessible label. */
+  protected parcelWord(): string {
+    const n = this.count();
+    if (n === 1) return 'działka';
+    const tens = n % 100;
+    return n % 10 >= 2 && n % 10 <= 4 && (tens < 12 || tens > 14) ? 'działki' : 'działek';
+  }
+
+  private row(id: string): HTMLElement | undefined {
+    return [...this.host.nativeElement.querySelectorAll<HTMLElement>('[data-parcel-id]')].find(
+      (node) => node.dataset['parcelId'] === id,
+    );
+  }
+}
+
+/** Scrolls only the list, and only as far as needed to show the whole row. */
+function reveal(body: HTMLElement, row: HTMLElement | undefined): void {
+  if (!row) return;
+  const view = body.getBoundingClientRect();
+  const target = row.getBoundingClientRect();
+  if (target.top < view.top) body.scrollTop -= view.top - target.top;
+  else if (target.bottom > view.bottom) body.scrollTop += target.bottom - view.bottom;
 }

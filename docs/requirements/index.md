@@ -2,7 +2,7 @@
 
 ## Status
 
-- Last updated: 2026-11-19
+- Last updated: 2026-12-01
 - Completed means: `VERIFIED`
 - Prototype migration discovery was accepted by the owner on 2026-07-28.
   Counts describe accepted requirements, not permission to implement them or a
@@ -27,6 +27,13 @@ Owner decisions recorded on 2026-11-19:
   combining evidence; combined results do not imply analytical completeness.
 - Official services remain reference-data sources of truth. Maintain projects,
   not a mirrored national city/street/cadastral registry or its refresh pipeline.
+
+Owner decision recorded on 2026-12-01:
+
+- Smallest supported page areas are 1920 × 1080 (desktop) and 360 × 640
+  (portrait phone). Layouts must work from these sizes up; smaller windows and
+  landscape phones are not acceptance targets. Browser tests take both sizes
+  from [the viewport constants](../../frontend/e2e/viewports.ts).
 
 <!-- requirements-summary:start -->
 
