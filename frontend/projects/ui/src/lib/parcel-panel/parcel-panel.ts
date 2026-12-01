@@ -62,7 +62,11 @@ let nextId = 0;
         <span aria-hidden="true">{{ open() ? '▾' : '▸' }}</span>
       </button>
       @if (open()) {
-        <div #body [id]="listId" class="min-h-32 shrink-[1000] overflow-auto px-3 pb-2 text-xs">
+        <div
+          #body
+          [id]="listId"
+          class="min-h-32 shrink-[1000] overflow-auto px-3 pb-2 text-xs max-[759px]:min-h-14"
+        >
           <details
             class="group border-t border-stone-100 py-1.5"
             data-parcel-section="project"
@@ -126,7 +130,7 @@ let nextId = 0;
             </div>
           </details>
         </div>
-        <div class="min-h-0 overflow-auto" aria-live="polite">
+        <div #card class="min-h-0 overflow-auto" aria-live="polite">
           @if (details(); as item) {
             <article
               class="mx-3 mt-1 mb-2 rounded-lg border border-[#c2187a] bg-white px-3 py-2 text-xs"
@@ -178,6 +182,7 @@ export class ParcelPanel {
   protected readonly selectedId = computed(() => this.details()?.id ?? null);
   protected readonly count = computed(() => this.rows().length + this.neighbours().length);
   private readonly body = viewChild<ElementRef<HTMLElement>>('body');
+  private readonly card = viewChild<ElementRef<HTMLElement>>('card');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
@@ -189,6 +194,8 @@ export class ParcelPanel {
       const row = this.row(id);
       const section = row?.closest('details');
       if (section) section.open = true;
+      const card = this.card()?.nativeElement;
+      if (card) card.scrollTop = 0;
       reveal(body, row);
     });
   }

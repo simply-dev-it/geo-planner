@@ -187,7 +187,8 @@ them. Side lengths and margins are EPSG:2180 grid distances.
   identifier when the location repeats too.
 - Details open in a card docked below the lists, so rows do not move on
   selection; the list scrolls only when the chosen row would be out of view.
-  When height runs out, the list keeps a minimum height and the card scrolls.
+  When height runs out, the list keeps a minimum height (smaller below 760 px)
+  and the card scrolls. A new choice shows the card from its top.
 - Details separate **Dane źródłowe** (location, full identifier, source, data
   date, when it was read) from **Wyliczone z geometrii** (indicative area) and
   state whether it is a project parcel or a neighbour. Missing values are shown

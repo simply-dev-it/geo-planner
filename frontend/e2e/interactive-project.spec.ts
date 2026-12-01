@@ -1,4 +1,6 @@
 import { expect, test as base, type Locator, type Page } from '@playwright/test';
+import { MIN_PHONE } from './viewports';
+
 const origin = `http://127.0.0.1:${process.env['PLAYWRIGHT_FRONTEND_PORT'] ?? '4200'}`;
 const test = base.extend<{ localOnly: void }>({
   localOnly: [
@@ -72,9 +74,10 @@ async function drawArea(page: Page, navigate = true) {
   const b = (await page.getByRole('region', { name: 'Mapa obszaru projektu' }).boundingBox())!;
   const x = b.x + b.width / 2,
     y = b.y + b.height / 2;
-  await page.mouse.move(x - 40, y - 40);
+  // Starts below the map tools, which wrap onto two rows on the smallest phone.
+  await page.mouse.move(x - 40, y - 20);
   await page.mouse.down();
-  await page.mouse.move(x + 40, y + 40, { steps: 8 });
+  await page.mouse.move(x + 40, y + 60, { steps: 8 });
   await page.mouse.up();
   // The drawn area renders asynchronously; callers must not act on the previous empty state.
   await expect(page.getByText('Brak zaznaczenia', { exact: true })).toHaveCount(0);
@@ -293,7 +296,7 @@ test('lookup keeps outlines read-only and fills the panel without page scroll', 
 test('portrait guided lookup, skip, draw, preview and save remain usable without coordinate inputs', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize(MIN_PHONE);
   await page.goto('/projects/new');
   await choosePlace(page);
   await expect(page.getByRole('searchbox')).toHaveCount(1);
@@ -546,7 +549,7 @@ test('saved map lists evidence layers with readiness and persists visibility cho
   await expect(row('ouz').getByRole('checkbox')).toBeChecked();
   await expect(row('egib').getByRole('checkbox')).not.toBeChecked();
 
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize(MIN_PHONE);
   await expect(panel).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Projekt warstw' })).toBeVisible();
   await page.screenshot({ path: 'test-results/layers-mobile.png', animations: 'disabled' });
@@ -694,14 +697,7 @@ test('inspects project and neighbouring parcels from the map, labels and lists',
   await expect(page.getByRole('checkbox', { name: 'Działki projektu' })).not.toBeChecked();
   expect(reads).toHaveLength(1);
 
-  // In a low window the lists scroll and the chosen row stays visible above the details.
-  await page.setViewportSize({ width: 1280, height: 600 });
-  const last = neighbours.getByRole('button').last();
-  await last.click();
-  await expect(last).toBeInViewport({ ratio: 1 });
-  await neighbours.getByRole('button', { name: '1092/1', exact: true }).click();
-
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize(MIN_PHONE);
   await expect(page.locator('gp-layer-panel').getByRole('checkbox')).toHaveCount(0);
   await expect(details).toBeVisible();
   // A new layout frames the whole project again, between the title card and the sheet.
@@ -712,7 +708,7 @@ test('inspects project and neighbouring parcels from the map, labels and lists',
   expect(zoomOut.x + zoomOut.width).toBeLessThanOrEqual(
     (await boxOf(page.locator('.title-card'))).x,
   );
-  expect(sheetTop).toBeGreaterThan(844 / 2);
+  expect(sheetTop).toBeGreaterThan(MIN_PHONE.height / 2);
   await page.locator('gp-layer-panel').getByRole('button', { name: 'Warstwy' }).click();
   await expect(details).toHaveCount(0);
   await page.getByRole('checkbox', { name: 'Działki projektu' }).click();
@@ -723,6 +719,16 @@ test('inspects project and neighbouring parcels from the map, labels and lists',
   await expect(details).toBeVisible();
   await page.waitForLoadState('networkidle');
   await page.screenshot({ path: 'test-results/parcels-mobile.png', animations: 'disabled' });
+
+  // On the smallest phone the details stay readable and every new choice starts at their top.
+  const card = panel.locator('[aria-live="polite"]').last();
+  expect((await boxOf(card)).height).toBeGreaterThanOrEqual(96);
+  await card.evaluate((node) => (node.scrollTop = node.scrollHeight));
+  // The chosen neighbour kept its section open through the layout change.
+  const last = neighbours.getByRole('button').last();
+  await last.click();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => card.evaluate((node) => node.scrollTop)).toBe(0);
 });
 
 test('a failing neighbour read keeps the project parcels usable and can be retried', async ({
