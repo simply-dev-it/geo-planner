@@ -47,6 +47,19 @@ describe('ParcelPanel', () => {
     expect(cleared).toBe(2);
   });
 
+  it('counts both sublists and opens the one holding a new choice', async () => {
+    const { fixture, element } = await create();
+    const badge = element.querySelector('button[aria-expanded] [aria-label]')!;
+    expect(badge.getAttribute('aria-label')).toBe('2 działki');
+    const section = element.querySelector<HTMLDetailsElement>(
+      '[data-parcel-section="neighbours"]',
+    )!;
+    expect(section.open).toBe(false);
+    fixture.componentRef.setInput('details', { id: 'b', title: 'B', role: 'R', sections: [] });
+    await fixture.whenStable();
+    expect(section.open).toBe(true);
+  });
+
   it('offers a retry only for a retryable notice', async () => {
     const { fixture, element } = await create();
     let retried = 0;

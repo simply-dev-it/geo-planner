@@ -641,14 +641,24 @@ test('inspects project and neighbouring parcels from the map, labels and lists',
   const subjects = panel.getByRole('list', { name: 'Działki projektu' });
   const neighbours = panel.getByRole('list', { name: 'Sąsiednie działki' });
   await expect(subjects.getByRole('button')).toHaveCount(4);
+  // Neighbours start collapsed; the header still shows how many there are.
+  const neighbourToggle = panel.locator('[data-parcel-section="neighbours"] summary');
+  await expect(neighbourToggle).toContainText('8');
+  await expect(neighbours).toBeHidden();
+  await neighbourToggle.click();
   await expect(neighbours.getByRole('button')).toHaveCount(8);
+  await expect(panel.getByLabel('12 działek')).toBeVisible();
   await expect(panel.getByRole('status')).toContainText('Lista niepełna');
 
   // List, label and geometry share one selection; Enter and Space activate targets.
   const details = panel.locator('[data-selected-parcel]');
   const label = page.getByRole('button', { name: 'Działka 1174', exact: true });
-  await subjects.getByRole('button', { name: '1174', exact: true }).press('Enter');
+  const row = subjects.getByRole('button', { name: '1174', exact: true });
+  const before = await boxOf(row);
+  await row.press('Enter');
   await expect(details).toContainText('121601_4.0001.1174');
+  // Details dock below the lists, so the chosen row does not move.
+  expect((await boxOf(row)).y).toBe(before.y);
   await expect(label).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(details).toHaveCount(0);
@@ -684,6 +694,13 @@ test('inspects project and neighbouring parcels from the map, labels and lists',
   await expect(page.getByRole('checkbox', { name: 'Działki projektu' })).not.toBeChecked();
   expect(reads).toHaveLength(1);
 
+  // In a low window the lists scroll and the chosen row stays visible above the details.
+  await page.setViewportSize({ width: 1280, height: 600 });
+  const last = neighbours.getByRole('button').last();
+  await last.click();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await neighbours.getByRole('button', { name: '1092/1', exact: true }).click();
+
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('gp-layer-panel').getByRole('checkbox')).toHaveCount(0);
   await expect(details).toBeVisible();
@@ -699,7 +716,10 @@ test('inspects project and neighbouring parcels from the map, labels and lists',
   await page.locator('gp-layer-panel').getByRole('button', { name: 'Warstwy' }).click();
   await expect(details).toHaveCount(0);
   await page.getByRole('checkbox', { name: 'Działki projektu' }).click();
-  await page.getByRole('button', { name: 'Działki', exact: true }).click();
+  await page
+    .locator('gp-parcel-panel')
+    .getByRole('button', { name: /^Działki/ })
+    .click();
   await expect(details).toBeVisible();
   await page.waitForLoadState('networkidle');
   await page.screenshot({ path: 'test-results/parcels-mobile.png', animations: 'disabled' });
@@ -722,6 +742,7 @@ test('a failing neighbour read keeps the project parcels usable and can be retri
   await page.getByRole('button', { name: 'Zapisz projekt', exact: true }).click();
   const panel = page.locator('gp-parcel-panel');
   await expect(panel).toContainText('Nie udało się wczytać sąsiednich działek.');
+  await panel.locator('[data-parcel-section="neighbours"] summary').click();
   await panel.getByRole('button', { name: '101/1', exact: true }).click();
   await expect(panel.locator('[data-selected-parcel]')).toBeVisible();
   await panel.getByRole('button', { name: 'Spróbuj ponownie' }).click();

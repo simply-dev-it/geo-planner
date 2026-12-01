@@ -168,10 +168,14 @@ them. Side lengths and margins are EPSG:2180 grid distances.
 ### Parcel inspection
 
 - **Działki** lists project parcels and, separately, neighbouring parcels that
-  intersect the project rectangle. Neighbours are read once each time a project
-  opens and are not saved. Loading, incomplete, empty, unavailable and failed
-  results have separate messages; a failure offers **Spróbuj ponownie** and never
-  blocks the project. At most 100 parcels are returned, project parcels included.
+  intersect the project rectangle, in two collapsible sections like those of
+  **Źródła i ograniczenia**. Project parcels start open and neighbours
+  collapsed; choosing a parcel opens its section. A neutral header badge counts
+  the listed parcels. Neighbours are read once each time a project opens and are
+  not saved. Loading, incomplete, empty, unavailable and failed results have
+  separate messages, shown inside the neighbours section; a failure offers
+  **Spróbuj ponownie** and never blocks the project. At most 100 parcels are
+  returned, project parcels included.
 - A parcel is chosen from its geometry, its map label (project parcels) or the
   list, and all three show the same choice. Labels and list rows are native
   buttons (Enter or Space). Repeating the choice, **Escape** in the list or on the
@@ -181,6 +185,9 @@ them. Side lengths and margins are EPSG:2180 grid distances.
   project, are omitted; the list remains.
 - A number that repeats in the lists also shows its location, or the full
   identifier when the location repeats too.
+- Details open in a card docked below the lists, so rows do not move on
+  selection; the list scrolls only when the chosen row would be out of view.
+  When height runs out, the list keeps a minimum height and the card scrolls.
 - Details separate **Dane źródłowe** (location, full identifier, source, data
   date, when it was read) from **Wyliczone z geometrii** (indicative area) and
   state whether it is a project parcel or a neighbour. Missing values are shown
