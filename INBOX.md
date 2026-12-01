@@ -33,3 +33,16 @@ See [research](docs/research/code-and-test-quality-tooling.md) for evidence and 
     intersections around the sample project are reported as `truncated`.
   - Next decision: extent and layers of the dataset, whether fictional places
     remain only for fault cases, and authorization for a new one-off capture.
+
+### Project Creator Map Tools On The Smallest Phone
+
+- [ ] **Map tools cover much of the creator map** (observed 2026-12-01, to be
+  improved at some point): at 360 × 640 **Przeciągnij na mapie…** (or
+  **Zaznacz obszar**) and **Wstaw obszar na środku mapy** wrap onto two rows and
+  cover about a third of the map. The creator stays usable.
+  - Context: [map tools](frontend/projects/ui/src/lib/map-tools/map-tools.ts);
+    the drawing gesture in the
+    [browser journeys](frontend/e2e/interactive-project.spec.ts) starts below
+    these buttons.
+  - Next decision: shorter labels, another placement or a compact form on narrow
+    screens.
