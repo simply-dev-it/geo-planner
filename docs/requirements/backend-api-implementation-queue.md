@@ -34,7 +34,7 @@ authoritative for paths and payloads.
 | Parcels in one outline response (safety cap) | **2000** |
 | Search results per page | **5** |
 
-The screen lists suggestions 100 at a time; that is frontend only.
+The screen lists parcels 10 per page; that is frontend only.
 
 ## Rules For Every Endpoint
 

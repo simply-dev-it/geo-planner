@@ -102,8 +102,8 @@ export class ParcelList {
   /** Rows become toggle buttons that choose one parcel instead of carrying an action. */
   readonly selectable = input(false);
   readonly selectedId = input<string | null>(null);
-  /** Rows on one page: the longest list worth scrolling. */
-  readonly limit = input(100);
+  /** Rows on one page, matching the number of parcels a project can hold. */
+  readonly limit = input(10);
   readonly acted = output<string>();
   /** Follows a new choice, e.g. from the map, to the page that holds it. */
   private readonly page = linkedSignal<string | null, number>({

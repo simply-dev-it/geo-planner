@@ -39,9 +39,9 @@ selection is optional and its source geometry remains distinct from the area.
   choice; the system does not guess. Parcels can also be found by a pasted
   identifier in the same search.
 - Parcel outlines appear in the map stages once the view is at most 1 km on its
-  longer side; the same limit bounds short-number search. A list of suggestions
-  shows at most 100 rows at once and says how many there are (owner decision,
-  2026-12-08); page buttons reach the rest without a pointer.
+  longer side; the same limit bounds short-number search. Parcel lists show 10
+  rows per page and say how many there are (owner decision, 2026-12-08); page
+  buttons reach the rest without a pointer.
 - Clicking a drawn parcel outline only points it out: it is highlighted on the map
   and in the lists, with its number and an explicit add or remove action. Clicking
   never changes the selection and never looks up a point where no outline is drawn
