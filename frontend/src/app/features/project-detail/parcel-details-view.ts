@@ -13,6 +13,8 @@ const MISSING = 'brak danych';
 const SOURCES: Partial<Record<string, string>> = {
   ARCHIVED_GUGIK_ULDK: 'ULDK GUGiK (archiwum)',
   CAPTURED_GUGIK_EGIB: 'EGiB GUGiK (pobrany wycinek)',
+  GUGIK_EGIB_WFS: 'EGiB GUGiK',
+  GUGIK_ULDK: 'ULDK GUGiK',
   SYNTHETIC_FIXTURE: 'dane testowe',
 };
 

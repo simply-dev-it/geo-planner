@@ -132,8 +132,8 @@ is an ambiguous selector. These scenarios prove guards/errors, not source behavi
    number to choose visually later. A full parcel identity is a direct shortcut.
 2. Search only locates. Project stage 2 owns parcel addition/removal and area
    drawing, discovery, fit and buffer. A located parcel has an explicit Add action.
-   Source outlines are read-only in stage 1. Review/save in stage 3 is read-only.
-3. Short numbers use the visible map neighbourhood, up to 2 × 2 km. Full IDs bypass
+   No outlines load in stage 1. Review/save in stage 3 is read-only.
+3. Short numbers use the visible map neighbourhood, up to 1 km. Full IDs bypass
    map scope. Selecting a parcel does not create/fit the working rectangle.
 4. Query/context edits cancel stale requests and cursors. Five-result pages use
    explicit More; the frozen samples cannot stand for complete native paging.

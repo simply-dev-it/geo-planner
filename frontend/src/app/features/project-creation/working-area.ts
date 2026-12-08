@@ -10,9 +10,8 @@ export function validWorkingArea(bounds: Bounds): boolean {
     bounds.every((value) => Math.abs(value * 1000 - Math.round(value * 1000)) <= 1e-7) &&
     width > 0 &&
     height > 0 &&
-    width <= 2000 &&
-    height <= 2000 &&
-    width * height <= 4_000_000
+    width <= 1000 &&
+    height <= 1000
   );
 }
 

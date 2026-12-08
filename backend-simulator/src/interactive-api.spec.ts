@@ -135,7 +135,7 @@ test('every ambiguous parcel candidate can be selected and previewed', () => {
     assert.equal(resolved.body['status'], 'resolved');
     const preview = request('POST', `${API}/projects/previews`, {
       parcelIds: [candidate.id],
-      workingExtent: workingExtent([100000, 200000, 101200, 201300]),
+      workingExtent: workingExtent([100000, 200000, 101000, 201000]),
     });
     assert.equal(preview.body['status'], 'ready');
     const search = request('GET', `${API}/search?query=${encodeURIComponent(candidate.id)}`);
@@ -293,18 +293,18 @@ test('rejects invalid and over-limit rectangles and makes incomplete previews un
   });
   const outsideLimits = request('POST', `${API}/projects/previews`, {
     parcelIds: [],
-    workingExtent: workingExtent([100000, 200000, 102001, 202000]),
+    workingExtent: workingExtent([100000, 200000, 101001, 201000]),
   });
   const atLimits = request('POST', `${API}/projects/previews`, {
     parcelIds: [],
-    workingExtent: workingExtent([100000, 200000, 102000, 202000]),
+    workingExtent: workingExtent([100000, 200000, 101000, 201000]),
   });
   const tooManyParcels = request('POST', `${API}/projects/previews`, {
-    parcelIds: Array.from({ length: 101 }, (_, index) => `fixture-parcel-${index}`),
+    parcelIds: Array.from({ length: 11 }, (_, index) => `fixture-parcel-${index}`),
     workingExtent: workingExtent([100000, 200000, 100100, 200100]),
   });
   const maximumParcels = request('POST', `${API}/projects/previews`, {
-    parcelIds: Array.from({ length: 100 }, (_, index) => `fixture-parcel-${index}`),
+    parcelIds: Array.from({ length: 10 }, (_, index) => `fixture-parcel-${index}`),
     workingExtent: workingExtent([100000, 200000, 100100, 200100]),
   });
   const duplicateParcels = request('POST', `${API}/projects/previews`, {

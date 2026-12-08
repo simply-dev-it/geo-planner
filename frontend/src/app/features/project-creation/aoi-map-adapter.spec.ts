@@ -17,13 +17,30 @@ import TileState from 'ol/TileState.js';
 
 import { AoiMapAdapter, normalizeAttribution } from './aoi-map-adapter';
 
+const squareAt = (x: number, y: number) => ({
+  id: 'square',
+  geometry: {
+    type: 'Polygon' as const,
+    crs: 'EPSG:2180' as const,
+    axisOrder: 'easting-northing' as const,
+    coordinates: [
+      [
+        [x - 10, y - 10],
+        [x + 10, y - 10],
+        [x + 10, y + 10],
+        [x - 10, y + 10],
+        [x - 10, y - 10],
+      ] as [number, number][],
+    ],
+  },
+});
+
 describe('AoiMapAdapter', () => {
   let target: HTMLElement;
   let adapter: AoiMapAdapter;
   let map: Map;
   let interaction: ExtentInteraction;
   let callbacks: {
-    onPoint: ReturnType<typeof vi.fn<(point: [number, number]) => void>>;
     onExtentChanged: ReturnType<typeof vi.fn<(bounds: [number, number, number, number]) => void>>;
     onTileError: ReturnType<typeof vi.fn<() => void>>;
     onTileLoaded: ReturnType<typeof vi.fn<() => void>>;
@@ -44,7 +61,6 @@ describe('AoiMapAdapter', () => {
     target = document.createElement('div');
     document.body.append(target);
     callbacks = {
-      onPoint: vi.fn(),
       onExtentChanged: vi.fn(),
       onTileError: vi.fn(),
       onTileLoaded: vi.fn(),
@@ -348,11 +364,12 @@ describe('AoiMapAdapter', () => {
     pointer.handleUpEvent(event);
     expect(interaction.getExtent()).toEqual([10, 20, 30, 40]);
     expect(callbacks.onDrawFinished).toHaveBeenCalledTimes(1);
+    adapter.setContextParcels([squareAt(500, 600)]);
     map.dispatchEvent({ type: 'click', coordinate: [100, 200] } as unknown as Event);
-    expect(callbacks.onPoint).not.toHaveBeenCalled();
+    expect(callbacks.onParcelChosen).not.toHaveBeenCalled();
     expect(callbacks.onExtentChanged).not.toHaveBeenCalled();
     map.dispatchEvent({ type: 'click', coordinate: [500, 600] } as unknown as Event);
-    expect(callbacks.onPoint).toHaveBeenCalledWith([500, 600]);
+    expect(callbacks.onParcelChosen).toHaveBeenCalledWith('square');
   });
 
   describe('read-only parcel selection', () => {
@@ -401,7 +418,6 @@ describe('AoiMapAdapter', () => {
         'hole',
         'subject',
       ]);
-      expect(callbacks.onPoint).not.toHaveBeenCalled();
     });
 
     it('keeps the emphasis of a hidden selected parcel, which stays the only hidden target', () => {
@@ -456,10 +472,11 @@ describe('AoiMapAdapter', () => {
   it('forwards clicks and tile errors and detaches listeners on destroy', () => {
     const tiles = (map.getLayers().item(0) as TileLayer<XYZ>).getSource()!;
     const click = { type: 'click', coordinate: [500000, 459309] } as unknown as Event;
+    adapter.setSuggestedParcels([squareAt(500000, 459309)]);
     map.dispatchEvent(click);
     tiles.dispatchEvent('tileloaderror');
     tiles.dispatchEvent('tileloadend');
-    expect(callbacks.onPoint).toHaveBeenCalledWith([500000, 459309]);
+    expect(callbacks.onParcelChosen).toHaveBeenCalledWith('square');
     expect(callbacks.onTileError).toHaveBeenCalledTimes(1);
     expect(callbacks.onTileLoaded).toHaveBeenCalledTimes(1);
     adapter.destroy();
@@ -467,7 +484,7 @@ describe('AoiMapAdapter', () => {
     map.dispatchEvent(click);
     tiles.dispatchEvent('tileloaderror');
     tiles.dispatchEvent('tileloadend');
-    expect(callbacks.onPoint).toHaveBeenCalledTimes(1);
+    expect(callbacks.onParcelChosen).toHaveBeenCalledTimes(1);
     expect(callbacks.onTileError).toHaveBeenCalledTimes(1);
     expect(callbacks.onTileLoaded).toHaveBeenCalledTimes(1);
   });

@@ -1,6 +1,7 @@
 import {
   EVIDENCE_LAYER_IDS,
   LAYER_READINESS,
+  MAX_SELECTED_PARCELS,
   type ProjectLayer,
   type ProjectLayers,
 } from '../facade/models';
@@ -96,9 +97,9 @@ function extent(value: unknown): boolean {
 }
 function withinLimits(value: RecordValue): boolean {
   return (
-    (value['widthMetres'] as number) <= 2000 &&
-    (value['heightMetres'] as number) <= 2000 &&
-    (value['envelopeAreaSquareMetres'] as number) <= 4000000
+    (value['widthMetres'] as number) <= 1000 &&
+    (value['heightMetres'] as number) <= 1000 &&
+    (value['envelopeAreaSquareMetres'] as number) <= 1000000
   );
 }
 function provenance(value: unknown): boolean {
@@ -218,7 +219,7 @@ export function isPreview(value: unknown): value is Preview {
         'PARCEL_SUBJECT_EXCEEDED',
       ]),
     ) ||
-    !array(value['selectedParcels'], selected, 100) ||
+    !array(value['selectedParcels'], selected, MAX_SELECTED_PARCELS) ||
     !nullable(value['parcelSubjectExtent'], extent) ||
     !extent(value['workingExtent']) ||
     !array(
@@ -258,9 +259,9 @@ export function isProject(value: unknown): value is Project {
     value['name'].length <= 160 &&
     text(value['createdAt']) &&
     !Number.isNaN(Date.parse(value['createdAt'])) &&
-    array(value['parcelIds'], id, 100) &&
+    array(value['parcelIds'], id, MAX_SELECTED_PARCELS) &&
     extent(value['workingExtent']) &&
-    array(value['selectedParcels'], selected, 100) &&
+    array(value['selectedParcels'], selected, MAX_SELECTED_PARCELS) &&
     (value['selectedParcels'] as RecordValue[]).every((p) => p['status'] === 'resolved') &&
     fingerprint(value['previewFingerprint']) &&
     provenance(value['provenance'])
@@ -299,7 +300,7 @@ export function isParcelIntersectionResult(value: unknown): value is ParcelInter
     !object(value['workingExtent']) ||
     !crs(value['workingExtent']) ||
     !bounds(value['workingExtent']['bounds']) ||
-    !array(value['candidates'], resolved, 100) ||
+    !array(value['candidates'], resolved, 2000) ||
     !provenance(value['provenance'])
   )
     return false;
@@ -308,8 +309,8 @@ export function isParcelIntersectionResult(value: unknown): value is ParcelInter
   return (
     b[0]! < b[2]! &&
     b[1]! < b[3]! &&
-    b[2]! - b[0]! <= 2000 &&
-    b[3]! - b[1]! <= 2000 &&
+    b[2]! - b[0]! <= 1000 &&
+    b[3]! - b[1]! <= 1000 &&
     new Set(candidates.map((p) => p['id'])).size === candidates.length &&
     (value['status'] !== 'unavailable' || candidates.length === 0)
   );

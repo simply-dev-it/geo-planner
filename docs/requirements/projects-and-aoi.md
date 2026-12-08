@@ -16,7 +16,7 @@ extent. Source-layer acquisition and rendering belong to separate areas.
 - Status: ACCEPTED
 - Priority: MUST
 - Delivery stage: MVP
-- Source evidence: owner decisions from 2026-07-28, 2026-11-17 and 2026-11-18;
+- Source evidence: owner decisions from 2026-07-28, 2026-11-17, 2026-11-18, 2026-12-07 and 2026-12-08;
   `docs/research/area-of-interest-and-raster-sizing.md`; sanitized
   single/multi-parcel fixtures.
 
@@ -36,13 +36,21 @@ selection is optional and its source geometry remains distinct from the area.
   parcel.
 - Guided search locates a locality, optional street and optional house/short parcel
   number, or accepts a full parcel identity directly. It navigates to the chosen result. Ambiguous results are presented for explicit
-  choice; the system does not guess. Parcels can also be selected by map click
-  or a pasted identifier in the same search. Clicking a selected parcel on the map deselects it.
+  choice; the system does not guess. Parcels can also be found by a pasted
+  identifier in the same search.
+- Parcel outlines appear in the map stages once the view is at most 1 km on its
+  longer side; the same limit bounds short-number search. Parcel lists show 10
+  rows per page and say how many there are (owner decision, 2026-12-08); page
+  buttons reach the rest without a pointer.
+- In stage 2, clicking a drawn parcel adds it; clicking a selected parcel removes
+  it. A point where no outline is drawn is never looked up (owner decision,
+  2026-12-09).
 - Search accepts human parcel numbers including fractions such as `101/1`
   with locality/precinct context, offers explicit ambiguous matches, and retains
   stable full identity internally. Users may still paste a full identifier.
   A locality or street must not be treated as a unique cadastral precinct.
-- A project can contain zero to 100 selected parcels. Selection alone never
+- A project can contain zero to 10 selected parcels (owner decision,
+  2026-12-08). Selection alone never
   creates or fits the working rectangle. Drawing
   or the fit-to-parcels button creates it; parcel changes preserve it.
 - The project working area is a rectangle editable by its edges or corners,
@@ -75,7 +83,7 @@ selection is optional and its source geometry remains distinct from the area.
   A successful project has a stable address and reopening after restart restores
   the rectangle, parcel identifiers/geometries, CRS, and relevant provenance.
 - Unresolved or ambiguous parcels, invalid geometry, and any parcel-subject
-  envelope or working rectangle exceeding 2 km width, 2 km height, or 4 km²
+  envelope or working rectangle exceeding 1 km width or 1 km height
   block creation. The user can correct the retained input; there is no override.
 
 ### Acceptance Criteria
@@ -115,12 +123,12 @@ selection is optional and its source geometry remains distinct from the area.
 - The map can be navigated without a query; searches distinguish candidate kinds
   and show ambiguity instead of selecting an arbitrary result.
 - A project with no selected parcel subjects and projects with selected parcels can both be
-  previewed; point selection resolves the containing parcel or shows candidates.
+  previewed.
   Area-only review is explicitly labelled; missing source coverage is not treated
   as proof that the ground has no parcels and does not force a parcel subject.
 - A rectangle containing or partially intersecting a parcel proposes it without
   selecting it. Explicit addition invalidates preview, preserves the rectangle,
-  avoids duplicates and respects the 100-subject limit. Edits discard stale
+  avoids duplicates and respects the 10-subject limit. Edits discard stale
   suggestions and preserve already selected subjects; discovery failure does not
   become an empty complete result.
 - Editing the rectangle preserves selected parcel geometry, supports partial

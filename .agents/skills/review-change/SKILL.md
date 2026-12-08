@@ -65,7 +65,16 @@ stage allocation, and local-reference validation.
 ## Verification And Handoff
 
 After owner approval, implement one coherent batch and run proportionate verification.
-Reply to review comments only when the owner authorizes that response. Do not continue
-the pull request indefinitely: after the accepted batch, send non-blocking new ideas
-to the repository inbox when one exists, or report them to the owner. Continue only
-for confirmed correctness, safety, data-loss, or owner-approved scope issues.
+Owner acceptance of a recommendation for pull-request comments also authorizes closing
+their threads, without a separate request. Once the batch is verified and any fix is
+available on the pull-request branch, reply in each covered thread and resolve it:
+briefly describe what was changed and how, or give the accepted reason for a deferral or
+rejection. A commit hash alone is not an answer.
+Leave a thread open when it is only partly addressed or still needs an owner decision,
+and report it. This does not authorize commits, pushes, or replies outside the accepted
+recommendation; any other review reply needs owner authorization.
+
+Do not continue the pull request indefinitely: after the accepted batch, send
+non-blocking new ideas to the repository inbox when one exists, or report them to the
+owner. Continue only for confirmed correctness, safety, data-loss, or owner-approved
+scope issues.

@@ -15,3 +15,9 @@ export const Empty: Story = { args: { rows: [] } };
 
 export const ReadOnly: Story = { args: { readOnly: true } };
 export const Selectable: Story = { args: { selectable: true, selectedId: 'one' } };
+export const Paged: Story = {
+  args: {
+    limit: 2,
+    rows: ['101/1', '101/2', '101/3'].map((label) => ({ id: label, label })),
+  },
+};

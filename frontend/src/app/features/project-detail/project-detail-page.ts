@@ -346,7 +346,6 @@ export class ProjectDetailPage implements OnInit, OnDestroy {
 
   private render(project: Project): void {
     this.map = new AoiMapAdapter(this.mapHost.nativeElement, this.state.tileUrl, {
-      onPoint: () => undefined,
       onExtentChanged: () => undefined,
       onRenderComplete: () => this.rendered.set(true),
       onTileError: () => this.mapError.set('Podkład mapy jest niedostępny.'),

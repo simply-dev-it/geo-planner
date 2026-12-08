@@ -9,6 +9,7 @@ import {
   inject,
   signal,
   viewChild,
+  untracked,
 } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
 import { ParcelList, SearchPanel, WorkflowSteps, MapTools } from 'ui';
@@ -49,16 +50,17 @@ export class ProjectCreationPage implements AfterViewInit, OnDestroy {
     });
     effect(() => {
       const b = this.state.camera();
-      if (b) this.adapter()?.fitExtent([...b]);
+      // A looked-up place is framed within the outline limit, with a rounding margin.
+      const close = untracked(() => this.state.step()) === 0;
+      if (b) this.adapter()?.fitExtent([...b], close ? 990 : undefined);
     });
     effect(() => this.adapter()?.setEditingEnabled(this.state.canEditArea()));
   }
   ngAfterViewInit() {
     this.adapter.set(
       new AoiMapAdapter(this.host().nativeElement, this.state.tileUrl(), {
-        onParcelToggle: (id) => this.state.remove(id),
         onViewportChanged: (b) => this.state.viewportChanged(b),
-        onPoint: (p) => this.state.resolvePoint(p),
+        onParcelChosen: (id) => this.state.toggleParcel(id),
         onExtentChanged: (b) => {
           this.drawing.set(false);
           this.state.setBounds(b);

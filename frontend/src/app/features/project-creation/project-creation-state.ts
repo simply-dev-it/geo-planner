@@ -7,12 +7,12 @@ import {
   CreateProjectRequest,
   ParcelIntersectionResult,
   Preview,
-  ProjectApi,
   ProjectApiError,
   Provenance,
   ResolvedParcel,
   SearchCandidate,
   SearchOptions,
+  MAX_SELECTED_PARCELS,
 } from 'geo-planner-api';
 import { SearchState, SearchRow, ParcelRow, LookupStage } from 'ui';
 import { areaSummary } from '../../core/map/area-summary';
@@ -89,7 +89,7 @@ export class ProjectCreationState {
     return !!bounds && !validWorkingArea(bounds);
   });
   readonly areaError = computed(() =>
-    this.areaInvalid() ? 'Obszar przekracza limit 2 × 2 km lub ma nieprawidłowy kształt.' : null,
+    this.areaInvalid() ? 'Obszar przekracza limit 1 × 1 km lub ma nieprawidłowy kształt.' : null,
   );
   private readonly _viewport = signal<Bounds | null>(null);
   private readonly _chosenLocality = signal<SearchCandidate | null>(null);
@@ -138,6 +138,7 @@ export class ProjectCreationState {
     disabled(p, { when: () => this.locked() });
   });
   readonly buffer = computed(() => this.model().buffer);
+  readonly maxSelectedParcels = MAX_SELECTED_PARCELS;
   readonly selectedCount = computed(() =>
     this._uncertain() && this.attempt
       ? this.attempt.request.parcelIds.length
@@ -283,13 +284,23 @@ export class ProjectCreationState {
     this._viewport.set(next);
     if (this._query().inMap && this._submitted() && this._step() === 0)
       this.editSearch(this._query(), false);
+    this.refreshOutlines();
+  }
+  /** Parcel outlines belong to the map stages; lookup only navigates. */
+  private refreshOutlines() {
+    const view = this._viewport();
     this._contextParcels.set([]);
     this._contextProvenance.set(null);
-    const valid = validWorkingArea(next);
+    if (this._step() === 0 || !view) {
+      this._contextStatus.set('');
+      this.viewports.next(null);
+      return;
+    }
+    const valid = validWorkingArea(view);
     this._contextStatus.set(
       valid ? 'Wczytywanie obrysów działek…' : 'Przybliż mapę, aby zobaczyć obrysy działek.',
     );
-    this.viewports.next(valid ? next : null);
+    this.viewports.next(valid ? view : null);
   }
   private options(q: SearchState): SearchOptions {
     const city = this._chosenLocality(),
@@ -393,7 +404,7 @@ export class ProjectCreationState {
     this._submitted.set(true);
     const viewport = this._viewport();
     if (this._query().inMap && (!viewport || !validWorkingArea(viewport))) {
-      this._contextPrompt.set('Przybliż mapę do obszaru nie większego niż 2 × 2 km.');
+      this._contextPrompt.set('Przybliż mapę do obszaru nie większego niż 1 × 1 km.');
       this._loading.set(false);
       return;
     }
@@ -470,8 +481,7 @@ export class ProjectCreationState {
       }));
       this._lookupStage.set('number');
       this.editSearch({ ...this._query(), query: '' }, false);
-    } else if (candidate.type === 'parcel' && candidate.parcelId)
-      this.resolve({ type: 'identifier', value: candidate.parcelId }, true);
+    } else if (candidate.type === 'parcel' && candidate.parcelId) this.locate(candidate.parcelId);
   }
   private clearLocatedParcel() {
     this.parcelRequest?.unsubscribe();
@@ -482,29 +492,31 @@ export class ProjectCreationState {
     const parcel = this._locatedParcel();
     if (parcel && this.canEditArea()) this.add(parcel);
   }
-  resolvePoint(point: [number, number]) {
-    if (this.canEditArea()) this.resolve({ type: 'point', coordinates: point, crs: 'EPSG:2180' });
+  /** A click on a drawn parcel adds it, or removes it when already selected. */
+  toggleParcel(id: string) {
+    if (!this.canEditArea()) return;
+    if (this._selected().some((p) => p.id === id)) {
+      this.remove(id);
+      return;
+    }
+    const parcel = [
+      ...(this._discovery()?.candidates ?? []),
+      ...this._contextParcels(),
+      this._locatedParcel(),
+    ].find((p) => p?.id === id);
+    if (parcel) this.add(parcel);
   }
-  private resolve(selector: Parameters<ProjectApi['resolveParcel']>[0], locate = false) {
+  private locate(parcelId: string) {
     this.parcelRequest?.unsubscribe();
     this._error.set(null);
-    this.parcelRequest = this.api.resolveParcel(selector).subscribe({
+    this.parcelRequest = this.api.resolveParcel({ type: 'identifier', value: parcelId }).subscribe({
       next: (r) => {
-        if (r.data.status === 'resolved') {
-          const parcel = r.data.parcel;
-          if (locate) {
-            this._locatedParcel.set(parcel);
-            return;
-          }
-          if (!this.canEditArea()) return;
-          if (selector.type === 'point' && this._selected().some((p) => p.id === parcel.id))
-            this.remove(parcel.id);
-          else this.add(r.data.parcel);
-        } else
+        if (r.data.status === 'resolved') this._locatedParcel.set(r.data.parcel);
+        else
           this._error.set(
             r.data.status === 'ambiguous'
-              ? 'W tym miejscu pasuje kilka działek. Wybierz ją w wyszukiwarce.'
-              : 'Nie znaleziono działki w tym miejscu.',
+              ? 'Temu identyfikatorowi odpowiada kilka działek.'
+              : 'Nie znaleziono tej działki.',
           );
       },
       error: () => this._error.set('Nie udało się rozpoznać działki.'),
@@ -517,8 +529,8 @@ export class ProjectCreationState {
   private add(parcel: ResolvedParcel) {
     if (!this.canEditArea()) return;
     if (this._selected().some((p) => p.id === parcel.id)) return;
-    if (this._selected().length >= 100) {
-      this._error.set('Możesz wybrać najwyżej 100 działek.');
+    if (this._selected().length >= MAX_SELECTED_PARCELS) {
+      this._error.set(`Możesz wybrać najwyżej ${MAX_SELECTED_PARCELS} działek.`);
       return;
     }
     this._selected.update((rows) => [...rows, parcel]);
@@ -546,7 +558,7 @@ export class ProjectCreationState {
     this._discoveryLoading.set(false);
     this._bounds.set(b);
     if (!validWorkingArea(b)) {
-      this._error.set('Obszar przekracza limit 2 × 2 km lub ma nieprawidłowy kształt.');
+      this._error.set('Obszar przekracza limit 1 × 1 km lub ma nieprawidłowy kształt.');
       return;
     }
     this.discover();
@@ -605,7 +617,7 @@ export class ProjectCreationState {
     if (!validWorkingArea(next)) {
       this.invalidate();
       this._error.set(
-        'Działki z buforem przekraczają limit 2 × 2 km. Zmniejsz bufor lub wybór działek.',
+        'Działki z buforem przekraczają limit 1 × 1 km. Zmniejsz bufor lub wybór działek.',
       );
       return;
     }
@@ -622,7 +634,9 @@ export class ProjectCreationState {
     this.pageRequest?.unsubscribe();
     this._loading.set(false);
     this.revision++;
+    const outlinesToggle = (step === 0) !== (this._step() === 0);
     this._step.set(step);
+    if (outlinesToggle) this.refreshOutlines();
     this._preview.set(null);
   }
   previewArea() {
@@ -782,7 +796,7 @@ export class ProjectCreationState {
         !r.name.trim() ||
         r.name.length > 160 ||
         !Array.isArray(r.parcelIds) ||
-        r.parcelIds.length > 100 ||
+        r.parcelIds.length > MAX_SELECTED_PARCELS ||
         !r.parcelIds.every(
           (id: unknown) => typeof id === 'string' && id.length > 0 && id.length <= 64,
         ) ||

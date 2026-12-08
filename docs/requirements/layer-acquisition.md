@@ -28,7 +28,7 @@ loading a large acquisition into the browser or losing the last valid data.
 
 - Input: accepted AOI, selected catalog layers, and 0.5 m/px default,
   validated 0.25 m/px, or explicit 1 m/px resolution.
-- Sources: ULDK, configured APP document, ORTO, KIEG, KINA, and KIUT adapters.
+- Sources: EGiB WFS and ULDK, configured APP document, ORTO, KIEG, KINA, and KIUT adapters.
 - Output: per-layer progress/results and validated immutable artifacts with
   request identity, bbox, CRS, resolution, dates, checksum, and warnings.
 - Budgets: 2048² product tiles, 16M pixels/layer, 64 planned tile requests,

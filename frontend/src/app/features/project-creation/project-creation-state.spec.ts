@@ -275,7 +275,7 @@ describe('ProjectCreationState', () => {
     expect(state.locatedParcel()?.id).toBe(parcel.id);
     expect(state.selectedCount()).toBe(0);
     state.addLocated();
-    state.resolvePoint([100050, 200050]);
+    state.toggleParcel(parcel.id);
     state.setBounds([100000, 200000, 100400, 200300]);
     expect(state.selectedCount()).toBe(0);
     expect(state.bounds()).toBeNull();
@@ -308,6 +308,11 @@ describe('ProjectCreationState', () => {
   it('loads bounded viewport outlines independently, cancels stale views and reports failures', async () => {
     state.viewportChanged([100000, 200000, 101000, 201000]);
     await vi.advanceTimersByTimeAsync(301);
+    http.expectNone('/api/v1/parcels/intersections');
+    state.startMapSelection();
+    http.expectNone('/api/v1/parcels/intersections');
+    state.viewportChanged([100000, 200000, 101000, 201000]);
+    await vi.advanceTimersByTimeAsync(301);
     const old = http.expectOne('/api/v1/parcels/intersections');
     state.viewportChanged([100000, 200000, 105000, 205000]);
     expect(old.cancelled).toBe(true);
@@ -337,19 +342,44 @@ describe('ProjectCreationState', () => {
     expect(state.contextStatus()).toContain('niedostępne');
     expect(state.contextParcels()).toEqual([]);
   });
-  it('toggles a point-resolved parcel without replacing the manual area', () => {
+  const showOutlines = async (parcels: (typeof parcel)[]) => {
+    state.viewportChanged([100000, 200000, 100400, 200300]);
+    await vi.advanceTimersByTimeAsync(300);
+    http.expectOne('/api/v1/parcels/intersections').flush(
+      {
+        status: 'complete',
+        workingExtent: {
+          crs: 'EPSG:2180',
+          axisOrder: 'easting-northing',
+          bounds: [100000, 200000, 100400, 200300],
+        },
+        candidates: parcels,
+        provenance,
+      },
+      { headers: json },
+    );
+  };
+  it('refuses to select more than 10 parcels', async () => {
     state.startMapSelection();
-    state.setBounds([100000, 200050, 100400, 200350]);
-    discover();
-    const bounds = state.bounds();
-    for (const count of [1, 0, 1]) {
-      state.resolvePoint([100050, 200050]);
-      http
-        .expectOne('/api/v1/parcels/resolve')
-        .flush({ status: 'resolved', parcel, candidates: [] }, { headers: json });
-      expect(state.selectedCount()).toBe(count);
-      expect(state.bounds()).toEqual(bounds);
+    const parcels = Array.from({ length: 11 }, (_, i) => i + 1).map((i) => ({
+      ...parcel,
+      id: `999999_9.9999.${i}`,
+    }));
+    await showOutlines(parcels);
+    for (const { id } of parcels) {
+      state.toggleParcel(id);
     }
+    expect(state.selectedCount()).toBe(10);
+    expect(state.error()).toBe('Możesz wybrać najwyżej 10 działek.');
+  });
+  it('adds a clicked outline and removes it on the next click without a lookup', async () => {
+    state.startMapSelection();
+    await showOutlines([parcel]);
+    for (const count of [1, 0, 1]) {
+      state.toggleParcel(parcel.id);
+      expect(state.selectedCount()).toBe(count);
+    }
+    http.expectNone('/api/v1/parcels/resolve');
   });
   it('opens the first gate only after a chosen place, selected parcel or valid area', async () => {
     state.search({ query: 'Brzozowo', regionId: '', type: '' });
@@ -370,7 +400,7 @@ describe('ProjectCreationState', () => {
     expect(state.canPreview()).toBe(false);
   });
   it('allows an explicit map-only entry but rejects subject and area commands during lookup', () => {
-    state.resolvePoint([100050, 200050]);
+    state.toggleParcel(parcel.id);
     state.setBounds([100000, 200000, 100400, 200300]);
     state.setBuffer(200);
     http.expectNone('/api/v1/parcels/resolve');
@@ -468,7 +498,7 @@ describe('ProjectCreationState', () => {
       selection = state.selected();
     state.remove(parcel.id);
     state.choose(parcel.id);
-    state.resolvePoint([100050, 200050]);
+    state.toggleParcel(parcel.id);
     state.addSuggestion(parcel.id);
     state.setBounds([0, 0, 100, 100]);
     state.resize(50);

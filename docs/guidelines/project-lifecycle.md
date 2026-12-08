@@ -184,7 +184,9 @@ standing early-PR exception. A generic request to open a PR does not waive a gat
 After publication, return the PR link and available verification, then stop.
 Do not wait for CI/reviewers, collect new review comments, or begin review-driven
 corrections unless the owner requests that follow-up. A local review during PR
-preparation authorizes no subsequent monitoring or corrective batch.
+preparation authorizes no subsequent monitoring or corrective batch. When the
+owner does request that follow-up, use `review-change`, including its rules for
+replying to and resolving review threads.
 
 ## Lifecycle States
 

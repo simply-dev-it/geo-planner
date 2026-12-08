@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Geo Planner Interactive Project API (Proposal)
-  version: 0.5.0
+  version: 0.7.0
   description: |
     PROVISIONAL CONTRACT: the interactive PROJECT-001 design is derived from owner
     decisions and official public-service documentation, then exercised with
@@ -136,7 +136,7 @@ paths:
         ambiguous results. Candidate kinds include locality,
         street, address and parcel. Full locality and locality/street phrases
         route to UUG. Explicit street kind routes to filtered PRG street WFS.
-        Precinct plus parcel number or full identity routes to ULDK.
+        Precinct plus parcel number or full identity routes to the public parcel services.
         A bare parcel number requires context. Provider coverage is qualified. Candidate context labels identify the
         containing locality or administrative area when available. Provider-
         specific GET query formats are not exposed to the client.
@@ -187,7 +187,7 @@ paths:
           schema: {type: string, maxLength: 120}
         - name: bounds
           in: query
-          description: Optional bounded viewport Emin,Nmin,Emax,Nmax in EPSG:2180 easting-northing; maximum 2 by 2 km.
+          description: Optional bounded viewport Emin,Nmin,Emax,Nmax in EPSG:2180 easting-northing; maximum 1 by 1 km.
           schema: {type: string, maxLength: 128}
         - name: type
           in: query
@@ -279,7 +279,7 @@ paths:
         Read-only discovery; never changes the project's selected subjects.
         Used independently for viewport outlines and working-area suggestions.
         Return parcels with positive-area intersection, excluding boundary-only
-        contact, in stable identifier order. Return at most 100 candidates.
+        contact, in stable identifier order. Return at most 2000 candidates.
         Complete refers only to declared source coverage; an empty complete
         result never proves that no parcels exist outside that coverage.
         Truncated results are explicit and must not be labelled exhaustive.
@@ -968,7 +968,7 @@ components:
           $ref: "#/components/schemas/WorkingExtentInput"
         candidates:
           type: array
-          maxItems: 100
+          maxItems: 2000
           items:
             $ref: "#/components/schemas/ResolvedParcel"
         provenance:
@@ -981,7 +981,7 @@ components:
         parcelIds:
           type: array
           minItems: 0
-          maxItems: 100
+          maxItems: 10
           uniqueItems: true
           items:
             $ref: "#/components/schemas/ParcelId"
@@ -999,7 +999,7 @@ components:
         parcelIds:
           type: array
           minItems: 0
-          maxItems: 100
+          maxItems: 10
           uniqueItems: true
           items:
             $ref: "#/components/schemas/ParcelId"
@@ -1054,7 +1054,7 @@ components:
               - PARCEL_SUBJECT_EXCEEDED
         selectedParcels:
           type: array
-          maxItems: 100
+          maxItems: 10
           items:
             $ref: "#/components/schemas/SelectedParcel"
         parcelSubjectExtent:
@@ -1099,13 +1099,14 @@ components:
           format: date-time
         parcelIds:
           type: array
-          maxItems: 100
+          maxItems: 10
           items:
             $ref: "#/components/schemas/ParcelId"
         workingExtent:
           $ref: "#/components/schemas/SpatialExtent"
         selectedParcels:
           type: array
+          maxItems: 10
           items:
             $ref: "#/components/schemas/SelectedParcel"
         previewFingerprint:
@@ -1351,6 +1352,7 @@ components:
             - PREVIEW_CHANGED
             - IDEMPOTENCY_CONFLICT
             - MAP_LAYER_NOT_FOUND
+            - LAYER_NOT_DRAWABLE
             - INVALID_TILE_COORDINATE
             - SEARCH_UNAVAILABLE
             - PROVIDER_RESPONSE_INVALID

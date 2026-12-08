@@ -45,6 +45,8 @@ available evidence layer while seeing whether each layer is usable.
 - Failure of one evidence layer does not block an otherwise valid project.
 - Each card shows provider, dataset/layer, acquisition/document date, CRS,
   extent, attribution, and warning; technical details are expandable.
+- Planning layers show plans of every status; a plan that is not yet in force is
+  visibly marked as such (owner decision, 2026-12-08).
 
 ### Open Decisions
 
@@ -66,7 +68,8 @@ source evidence without confusing configured notes with official attributes.
 ### Contract
 
 - Input: click, keyboard activation, or list selection of a normalized parcel.
-- Sources: GUGiK ULDK geometry/identity plus explicit project role.
+- Sources: GUGiK parcel geometry/identity (EGiB WFS or ULDK; owner decision,
+  2026-12-08) plus explicit project role.
 - Output: selected geometry, parcel number, subject/context role, provider, and
   resolution/acquisition metadata.
 - Degraded/failure behavior: missing optional attributes remain absent and are
@@ -140,7 +143,8 @@ while understanding its coverage, currency, and preview-only limitations.
 
 - Input: validated artifacts for ORTO `Raster`; KIEG
   `budynki,numery_dzialek` and `uzytki,kontury`; KINA
-  `prg-adresy,prg-ulice,prg-place`; and KIUT power/water/sewer layers.
+  `A08_Ulice,A07_Punkty_adresowe` (the legacy `prg-*` names were rejected on
+  2026-11-29); and KIUT power/water/sewer layers.
 - Sources: allowlisted GUGiK WMS descriptors and exact acquisition records.
 - Output: aligned map imagery plus compact per-layer provenance/readiness.
 - Degraded/failure behavior: retain usable layers and distinguish no coverage,
