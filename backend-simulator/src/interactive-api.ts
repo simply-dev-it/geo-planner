@@ -3,7 +3,7 @@ import type { IncomingHttpHeaders } from 'node:http';
 import {
   INTERACTIVE_AXIS_ORDER,
   INTERACTIVE_CRS,
-  MAX_PARCEL_COUNT,
+  MAX_SELECTED_PARCELS,
   MAX_EXTENT_METRES,
   findSyntheticParcelIntersections,
   createSyntheticInteractiveProject,
@@ -168,14 +168,19 @@ function parseParcelIds(
   value: unknown,
   correlationId: string,
 ): readonly string[] | InteractiveApiResponse {
-  if (!Array.isArray(value) || value.length > MAX_PARCEL_COUNT) {
+  if (!Array.isArray(value) || value.length > MAX_SELECTED_PARCELS) {
     return problem(
       correlationId,
       400,
       'INVALID_REQUEST',
       'Invalid parcel selection',
-      'parcelIds must be an array containing no more than 100 identifiers.',
-      [{ field: 'parcelIds', message: 'Expected between 0 and 100 identifiers.' }],
+      `parcelIds must be an array containing no more than ${MAX_SELECTED_PARCELS} identifiers.`,
+      [
+        {
+          field: 'parcelIds',
+          message: `Expected between 0 and ${MAX_SELECTED_PARCELS} identifiers.`,
+        },
+      ],
     );
   }
   if (
@@ -437,8 +442,8 @@ function handleSearch(url: URL, correlationId: string): InteractiveApiResponse {
       !b.every(Number.isFinite) ||
       b[2] <= b[0] ||
       b[3] <= b[1] ||
-      b[2] - b[0] > 2000 ||
-      b[3] - b[1] > 2000
+      b[2] - b[0] > MAX_EXTENT_METRES ||
+      b[3] - b[1] > MAX_EXTENT_METRES
     )
       return invalid();
   }
@@ -609,7 +614,7 @@ function handleIntersections(
       400,
       'INVALID_EXTENT',
       'Invalid discovery extent',
-      'Parcel discovery requires a rectangle no larger than 2 km by 2 km.',
+      'Parcel discovery requires a rectangle no larger than 1 km by 1 km.',
     );
   }
   return response(findSyntheticParcelIntersections(extent), correlationId, 200);
@@ -795,7 +800,7 @@ function unknownLayer(correlationId: string): InteractiveApiResponse {
   return problem(
     correlationId,
     404,
-    'LAYER_NOT_FOUND',
+    'NOT_FOUND',
     'Layer not found',
     'The layer is not part of the project evidence catalogue.',
   );

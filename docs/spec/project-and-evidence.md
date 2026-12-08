@@ -94,14 +94,15 @@ administrative descriptions for explicit choice. Five-row pages and explicit
 **Pokaż więcej** remain bounded within the panel. Source errors and partial
 snapshot coverage are distinguished from a reliable empty result.
 
-Stage 1 is navigation and lookup only. Map outlines are read-only, there are no
-area-drawing or subject-add/remove controls, and state guards reject those
+Stage 1 is navigation and lookup only. No parcel outlines are loaded, there are
+no area-drawing or subject-add/remove controls, and state guards reject those
 commands. A found parcel is resolved and framed, not added to the project.
 **Pomiń wyszukiwanie — wybiorę na mapie** explicitly opens stage 2 without
 creating an area. Otherwise a chosen result establishes location intent.
 
 Short parcel numbers are restricted to the explicitly described visible map
-neighbourhood, up to 2 × 2 km. A wide view asks for zoom-in; a locality point is
+neighbourhood, up to 1 km on the longer side; a looked-up place is framed within
+that limit. A wide view asks for zoom-in; a locality point is
 not its cadastral boundary. Full identities bypass map bounds. The user enters
 no coordinates or precinct codes. Choosing a street and then a short parcel
 number does not assert that a parcel belongs to that street.
@@ -129,18 +130,21 @@ With a chosen location/parcel or an explicit map-only choice, search advances to
 so the user can select subjects, draw or explicitly fit parcels. Dimensions are
 read-only on the map. The source geometry of selected parcels remains separate.
 Area discovery proposes positive-area intersections for explicit addition;
-boundary-only contact is excluded. Existing selected subjects survive edits. Clicking a selected parcel on the
-map deselects it; this preserves the current working rectangle.
+boundary-only contact is excluded. Existing selected subjects survive edits.
+Clicking a parcel outline only points it out, with its number and an add or
+remove button; it never changes the selection. Up to 10 parcels can be selected.
+The suggestion list shows at most 100 rows and says how many there are.
 Loading, unavailable, truncated, empty and failed discovery remain distinguishable.
 A separate faint outline layer loads parcel geometries for a settled viewport
-up to 2 × 2 km, bounded to 100 records. Wider views request zooming in; viewport
+up to 1 km on the longer side, bounded to 2000 records, from stage 2 on. Wider
+views request zooming in; viewport
 changes cancel obsolete reads. Outlines are indicative and do not select parcels
 or alter the project area. Empty, failed, unavailable and incomplete views have
 separate messages. The selected-parcel list uses remaining panel space in area
 and preview rather than a fixed small height.
 **Dopasuj do działek** explicitly fits all selected subjects plus the buffer
 (default 100 m, slider 0-500 m). Buffer changes alone preserve the manual area.
-An excessive fit keeps the previous area and reports the 2 km bound.
+An excessive fit keeps the previous area and reports the 1 km bound.
 
 A valid area can be reviewed without selected parcel subjects. The action is
 **Podgląd obszaru** in that case and the summary says **Bez wybranych działek**;

@@ -24,7 +24,7 @@ export const FIXTURE_LOCALITIES = [
     label: 'Brzozowo',
     regionId: 'north',
     precinct: 'Centrum',
-    center: [100500, 200500],
+    center: [100300, 200250],
   },
   {
     id: 'dabrowa',

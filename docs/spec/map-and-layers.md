@@ -174,8 +174,9 @@ them. Side lengths and margins are EPSG:2180 grid distances.
   the listed parcels. Neighbours are read once each time a project opens and are
   not saved. Loading, incomplete, empty, unavailable and failed results have
   separate messages, shown inside the neighbours section; a failure offers
-  **Spróbuj ponownie** and never blocks the project. At most 100 parcels are
-  returned, project parcels included.
+  **Spróbuj ponownie** and never blocks the project. At most 2000 parcels are
+  returned, project parcels included; the list shows the first 100 and says how
+  many there are.
 - A parcel is chosen from its geometry, its map label (project parcels) or the
   list, and all three show the same choice. Labels and list rows are native
   buttons (Enter or Space). Repeating the choice, **Escape** in the list or on the

@@ -9,8 +9,8 @@ import {
 
 describe('working area', () => {
   it('accepts the exact limit and rejects excessive, inverted and non-finite bounds', () => {
-    expect(validWorkingArea([0, 0, 2000, 2000])).toBe(true);
-    expect(validWorkingArea([0, 0, 2000.01, 100])).toBe(false);
+    expect(validWorkingArea([0, 0, 1000, 1000])).toBe(true);
+    expect(validWorkingArea([0, 0, 1000.01, 100])).toBe(false);
     expect(validWorkingArea([0, 0, 0, 100])).toBe(false);
     expect(validWorkingArea([100, 0, 0, 100])).toBe(false);
     expect(validWorkingArea([0, 0, Infinity, 100])).toBe(false);

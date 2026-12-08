@@ -196,6 +196,9 @@ export interface SearchOptions {
   cursor?: string;
 }
 
+/** Project parcel subjects; discovery results have their own, larger bound. */
+export const MAX_SELECTED_PARCELS = 10;
+
 /** Server-owned evidence layer identifiers in fixed bottom-to-top render order. */
 export const EVIDENCE_LAYER_IDS = [
   'ortho',

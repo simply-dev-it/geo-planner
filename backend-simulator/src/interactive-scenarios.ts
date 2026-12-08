@@ -14,9 +14,10 @@ import {
 
 export const INTERACTIVE_CRS = 'EPSG:2180';
 export const INTERACTIVE_AXIS_ORDER = 'easting-northing';
-export const MAX_PARCEL_COUNT = 100;
-export const MAX_EXTENT_METRES = 2000;
-export const MAX_EXTENT_AREA_SQUARE_METRES = 4_000_000;
+export const MAX_SELECTED_PARCELS = 10;
+const MAX_DISCOVERED_PARCELS = 2000;
+export const MAX_EXTENT_METRES = 1000;
+export const MAX_EXTENT_AREA_SQUARE_METRES = 1_000_000;
 
 export interface WorkingExtentInput {
   readonly crs: typeof INTERACTIVE_CRS;
@@ -722,11 +723,11 @@ export function findSyntheticParcelIntersections(
     status:
       captured && !detailed && !archived
         ? 'unavailable'
-        : archived || captured || matches.length > MAX_PARCEL_COUNT
+        : archived || captured || matches.length > MAX_DISCOVERED_PARCELS
           ? 'truncated'
           : 'complete',
     workingExtent,
-    candidates: matches.slice(0, MAX_PARCEL_COUNT),
+    candidates: matches.slice(0, MAX_DISCOVERED_PARCELS),
     provenance: {
       provider: archived
         ? 'ARCHIVED_GUGIK_SNAPSHOT'

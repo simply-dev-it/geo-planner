@@ -238,7 +238,9 @@ test('serves transparent tiles only for drawable raster layers', () => {
     assert.equal(response.body['errorCode'], 'LAYER_NOT_DRAWABLE');
   }
   assert.equal(request('GET', `${API}/projects/${id}/layers/egib/tiles/0/1/0`, state).status, 400);
-  assert.equal(request('GET', `${API}/projects/${id}/layers/nope/tiles/0/0/0`, state).status, 404);
+  const unknown = request('GET', `${API}/projects/${id}/layers/nope/tiles/0/0/0`, state);
+  assert.equal(unknown.status, 404);
+  assert.equal(unknown.body['errorCode'], 'NOT_FOUND');
 });
 
 function tileAt(z: number, e: number, n: number): [number, number] {

@@ -1,0 +1,716 @@
+{
+  "checkedAt": "2026-12-08",
+  "note": "Read-only requests over public city-centre samples; response bodies not retained.",
+  "requests": [
+    {
+      "name": "orto_std.caps.xml",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution?SERVICE=WMS&REQUEST=GetCapabilities",
+      "at": "2026-12-08T11:52:36+00:00",
+      "status": 200,
+      "contentType": "text/xml",
+      "seconds": 4.8,
+      "bytes": 14553,
+      "sha256": "307b1d130e69895767883e5aba64cb87c681281775647de4a60d2045de5c1c6c"
+    },
+    {
+      "name": "orto_high.caps.xml",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution?SERVICE=WMS&REQUEST=GetCapabilities",
+      "at": "2026-12-08T11:52:40+00:00",
+      "status": 200,
+      "contentType": "text/xml",
+      "seconds": 0.6,
+      "bytes": 13870,
+      "sha256": "64993c0d3867c0743290133812e7668e34e3b6e216b02639afc717499a93b554"
+    },
+    {
+      "name": "orto_wmts.caps.xml",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetCapabilities",
+      "at": "2026-12-08T11:52:41+00:00",
+      "status": 200,
+      "contentType": "text/xml;charset=UTF-8",
+      "seconds": 0.1,
+      "bytes": 40590,
+      "sha256": "a8a3cc9b262418a7ccf8e8bfb3c83d23bc6f1c461ea364f9bd422487fcec5113"
+    },
+    {
+      "name": "orto_wcs.caps.xml",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WCS/StandardResolution?SERVICE=WCS&REQUEST=GetCapabilities",
+      "at": "2026-12-08T11:52:41+00:00",
+      "status": 200,
+      "contentType": "text/xml; charset=UTF-8",
+      "seconds": 1.7,
+      "bytes": 9409,
+      "sha256": "d9d2e37d00057700931984ab4ca9d211c03346fb96c9bdea85df99a3f4f45805"
+    },
+    {
+      "name": "kieg.caps.xml",
+      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaEwidencjiGruntow?SERVICE=WMS&REQUEST=GetCapabilities",
+      "at": "2026-12-08T11:52:43+00:00",
+      "status": 200,
+      "contentType": "text/xml",
+      "seconds": 0.2,
+      "bytes": 32318,
+      "sha256": "4498bb8cfe8f2a4194796446b1bfd73bdb656488e6623e7667f83f725f6ae4c2"
+    },
+    {
+      "name": "kiut.caps.xml",
+      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?SERVICE=WMS&REQUEST=GetCapabilities",
+      "at": "2026-12-08T11:52:43+00:00",
+      "status": 200,
+      "contentType": "text/xml",
+      "seconds": 0.2,
+      "bytes": 20726,
+      "sha256": "34b87c9b7cb4c63f57e0bef36385e686bfb9b0b935697de7b19a1330e2589d72"
+    },
+    {
+      "name": "kina.caps.xml",
+      "url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaNumeracjiAdresowej?SERVICE=WMS&REQUEST=GetCapabilities",
+      "at": "2026-12-08T11:52:43+00:00",
+      "status": 200,
+      "contentType": "text/xml; charset=UTF-8",
+      "seconds": 0.1,
+      "bytes": 14425,
+      "sha256": "0df5b55c7380b1d07e2c1ca70a9766712d1baee6f2745f0d7d14bfc4aab67536"
+    },
+    {
+      "name": "egib_wfs.caps.xml",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?SERVICE=WFS&REQUEST=GetCapabilities",
+      "at": "2026-12-08T11:52:43+00:00",
+      "status": 200,
+      "contentType": "text/xml; charset=UTF-8",
+      "seconds": 0.3,
+      "bytes": 17245,
+      "sha256": "4e7665c16dfa8d5dd3d6c01045925cfc706700f03d858dca1ed12fb11a272bab"
+    },
+    {
+      "name": "prg_addr_wfs.caps.xml",
+      "url": "https://mapy.geoportal.gov.pl/wss/ext/wfs/KrajowaIntegracjaNumeracjiAdresowej?SERVICE=WFS&REQUEST=GetCapabilities",
+      "at": "2026-12-08T11:52:44+00:00",
+      "status": 200,
+      "contentType": "application/xml",
+      "seconds": 0.2,
+      "bytes": 95631,
+      "sha256": "b76651a592896faca08619dcbdc9b936ffdf03074b68085e361d2acaba845a33"
+    },
+    {
+      "name": "bdoo_wmts.caps.xml",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/WMTS/guest/wmts/BDOT10k-BDOO?SERVICE=WMTS&REQUEST=GetCapabilities",
+      "at": "2026-12-08T11:52:44+00:00",
+      "status": 200,
+      "contentType": "text/xml;charset=UTF-8",
+      "seconds": 0.2,
+      "bytes": 105214,
+      "sha256": "a859b4ee7be7618126285f9dee74bf8e14511b843dddb12d2202715376058983"
+    },
+    {
+      "name": "kibdot.caps.xml",
+      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaBazDanychObiektowTopograficznych?SERVICE=WMS&REQUEST=GetCapabilities",
+      "at": "2026-12-08T11:52:44+00:00",
+      "status": 200,
+      "contentType": "text/xml",
+      "seconds": 0.1,
+      "bytes": 11993,
+      "sha256": "140e68469ea62595c7920b51770a9247eb8cf0fd4400d8cf032504e7aac9dc26"
+    },
+    {
+      "name": "orto_std_png",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&CRS=EPSG:2180&BBOX=498513,644218,499013,644718&WIDTH=2000&HEIGHT=2000&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+      "at": "2026-12-08T11:53:04+00:00",
+      "status": 200,
+      "contentType": "image/png",
+      "seconds": 4.8,
+      "bytes": 7047785,
+      "sha256": "688dfb10ae2f3132f93e6faf813862583a9542b9ef68e568c5272a6f0c09b83c"
+    },
+    {
+      "name": "orto_std_jpg",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&CRS=EPSG:2180&BBOX=498513,644218,499013,644718&WIDTH=2000&HEIGHT=2000&FORMAT=image%2Fjpeg&TRANSPARENT=TRUE",
+      "at": "2026-12-08T11:53:09+00:00",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "seconds": 4.6,
+      "bytes": 1108404,
+      "sha256": "24db231ce9829ec331470cb758315e6b9f17a9c967550ab36b7502b53b633460"
+    },
+    {
+      "name": "orto_high_jpg",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&CRS=EPSG:2180&BBOX=498513,644218,499013,644718&WIDTH=2000&HEIGHT=2000&FORMAT=image%2Fjpeg&TRANSPARENT=TRUE",
+      "at": "2026-12-08T11:53:13+00:00",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "seconds": 5.8,
+      "bytes": 1214623,
+      "sha256": "ef39afcbb516b5652768117cefed6c27dcafab87d8cbe44ec3a4a837dfd43443"
+    },
+    {
+      "name": "kieg_buildings",
+      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaEwidencjiGruntow?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=budynki,numery_dzialek&STYLES=&CRS=EPSG:2180&BBOX=498513,644218,499013,644718&WIDTH=2000&HEIGHT=2000&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+      "at": "2026-12-08T11:53:19+00:00",
+      "status": 200,
+      "contentType": "image/png",
+      "seconds": 1.1,
+      "bytes": 842721,
+      "sha256": "8cf0a09088b77f1dc4f51415c9d8db82494cefc86f082e29af73eafc67c3cbef"
+    },
+    {
+      "name": "kieg_land",
+      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaEwidencjiGruntow?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=uzytki,kontury&STYLES=&CRS=EPSG:2180&BBOX=498513,644218,499013,644718&WIDTH=2000&HEIGHT=2000&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+      "at": "2026-12-08T11:53:20+00:00",
+      "status": 200,
+      "contentType": "image/png",
+      "seconds": 3.2,
+      "bytes": 487926,
+      "sha256": "6566691a734cb03001560f88e216e6defcbe98429025687775088fb74b7d136d"
+    },
+    {
+      "name": "kiut_elektroenergetyczny",
+      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=przewod_elektroenergetyczny&STYLES=&CRS=EPSG:2180&BBOX=498513,644218,499013,644718&WIDTH=2000&HEIGHT=2000&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+      "at": "2026-12-08T11:53:24+00:00",
+      "status": 200,
+      "contentType": "image/png",
+      "seconds": 1.4,
+      "bytes": 190059,
+      "sha256": "aa03e1bd276ffbd7c95e7efce13b72592323f26248d885fcd2b8a6b4c174f87c"
+    },
+    {
+      "name": "kiut_wodociagowy",
+      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=przewod_wodociagowy&STYLES=&CRS=EPSG:2180&BBOX=498513,644218,499013,644718&WIDTH=2000&HEIGHT=2000&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+      "at": "2026-12-08T11:53:25+00:00",
+      "status": 200,
+      "contentType": "image/png",
+      "seconds": 1.7,
+      "bytes": 339281,
+      "sha256": "aa19f12b2e1c800c16a75f02b88a2475121a562fb53b307cf2f8d0c59b0ffbf3"
+    },
+    {
+      "name": "kiut_kanalizacyjny",
+      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=przewod_kanalizacyjny&STYLES=&CRS=EPSG:2180&BBOX=498513,644218,499013,644718&WIDTH=2000&HEIGHT=2000&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+      "at": "2026-12-08T11:53:27+00:00",
+      "status": 200,
+      "contentType": "image/png",
+      "seconds": 1.9,
+      "bytes": 560816,
+      "sha256": "72818c0b626bd99ba827f1e4050a90fe9e3c2caa69820b3e036d34d0a330ad8c"
+    },
+    {
+      "name": "kina",
+      "url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaNumeracjiAdresowej?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=A08_Ulice,A07_Punkty_adresowe&STYLES=&CRS=EPSG:2180&BBOX=498513,644218,499013,644718&WIDTH=2000&HEIGHT=2000&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+      "at": "2026-12-08T11:53:29+00:00",
+      "status": 200,
+      "contentType": "image/png",
+      "seconds": 0.4,
+      "bytes": 610463,
+      "sha256": "153781a9c70a77d330cdb9b76ea27fadc6c5e6d28aae65bf1304634c6fb67bc2"
+    },
+    {
+      "name": "kibdot",
+      "url": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaBazDanychObiektowTopograficznych?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=bdot&STYLES=&CRS=EPSG:2180&BBOX=498513,644218,499013,644718&WIDTH=2000&HEIGHT=2000&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+      "at": "2026-12-08T11:53:29+00:00",
+      "status": 200,
+      "contentType": "image/png",
+      "seconds": 2.1,
+      "bytes": 706603,
+      "sha256": "ab1d6f0102e17ec019bc200b0ebe73ba7fea5f9b57c2f5baefea0a1395d48ea5"
+    },
+    {
+      "name": "registry_pog",
+      "url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/wms-pog/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=APP.POG.SW.PrawnieWiazacyLubRealizowany,APP.POG.SJ.PrawnieWiazacyLubRealizowany,APP.POG.SZ.PrawnieWiazacyLubRealizowany,APP.POG.SU.PrawnieWiazacyLubRealizowany,APP.POG.SH.PrawnieWiazacyLubRealizowany,APP.POG.SP.PrawnieWiazacyLubRealizowany,APP.POG.SR.PrawnieWiazacyLubRealizowany,APP.POG.SI.PrawnieWiazacyLubRealizowany,APP.POG.SN.PrawnieWiazacyLubRealizowany,APP.POG.SC.PrawnieWiazacyLubRealizowany,APP.POG.SG.PrawnieWiazacyLubRealizowany,APP.POG.SO.PrawnieWiazacyLubRealizowany,APP.POG.SK.PrawnieWiazacyLubRealizowany&STYLES=&CRS=EPSG:2180&BBOX=505750,358750,506250,359250&WIDTH=2000&HEIGHT=2000&FORMAT=image%2Fpng&TRANSPARENT=TRUE",
+      "at": "2026-12-08T11:53:31+00:00",
+      "status": 200,
+      "contentType": "image/png",
+      "seconds": 1.5,
+      "bytes": 389653,
+      "sha256": "098268a24117c75809557a4fcef115830737185f3ce32cf9117627910aba3168"
+    },
+    {
+      "name": "egib_by_id",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:3857&filter=%3Cfes:Filter+xmlns:fes%3D%22http:%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E141201_1.0001.6509%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3C%2Ffes:Filter%3E&count=2",
+      "at": "2026-12-08T11:53:33+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.6,
+      "bytes": 992,
+      "sha256": "edcfb6c0659d0016b5decfd04fb2bc56cea18eb7b6ab2b361e99accf0191e76f"
+    },
+    {
+      "name": "egib_parcels_bbox",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:3857&bbox=2351105,6860988,2351265,6861148,EPSG:3857&count=20",
+      "at": "2026-12-08T11:53:33+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.6,
+      "bytes": 20843,
+      "sha256": "7ca1758c91d6d39cbcfebc4f93e70676ba76f2f2e99dbab073016a9c391e9f89"
+    },
+    {
+      "name": "egib_by_id_marki",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:3857&filter=%3Cfes:Filter+xmlns:fes%3D%22http:%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E143402_1.0033.159%2F4%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3C%2Ffes:Filter%3E&count=2",
+      "at": "2026-12-08T11:53:34+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.5,
+      "bytes": 3013,
+      "sha256": "54ead9bed0a270892d737b50cea31784aa4859fcde432d4043c9aaf66ea7a161"
+    },
+    {
+      "name": "egib_buildings_bbox",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:budynki&outputFormat=application%2Fjson&srsName=EPSG:3857&bbox=2351105,6860988,2351265,6861148,EPSG:3857&count=20",
+      "at": "2026-12-08T11:53:34+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.6,
+      "bytes": 12537,
+      "sha256": "ef6ac50aa87252da60dbd8bbc1bee7295d4ee8321f073d663e682a557d7e35d2"
+    },
+    {
+      "name": "uldk_xy",
+      "url": "https://uldk.gugik.gov.pl/?request=GetParcelByXY&xy=644468,498763,2180&result=id,parcel,region,commune,county,datasource&srid=2180",
+      "at": "2026-12-08T11:53:35+00:00",
+      "status": 200,
+      "contentType": "text/plain; charset=UTF-8",
+      "seconds": 0.6,
+      "bytes": 91,
+      "sha256": "435b1ae87cef4700053308276464296b980a4c95643640d3389a1feb3b781fc2"
+    },
+    {
+      "name": "uldk_id",
+      "url": "https://uldk.gugik.gov.pl/?request=GetParcelById&id=141201_1.0001.6509&result=id,parcel,region,commune,county,datasource&srid=2180",
+      "at": "2026-12-08T11:53:36+00:00",
+      "status": 200,
+      "contentType": "text/plain; charset=UTF-8",
+      "seconds": 0.5,
+      "bytes": 107,
+      "sha256": "b5cbf065f66c05934a88e92211da1891e5932dd0c5f3c18e919c1a5f4d64159d"
+    },
+    {
+      "name": "uldk_poznan",
+      "url": "https://uldk.gugik.gov.pl/?request=GetParcelByXY&xy=359000,506000,2180&result=id,geom_wkt&srid=2180",
+      "at": "2026-12-08T11:53:50+00:00",
+      "status": 200,
+      "contentType": "text/plain; charset=UTF-8",
+      "seconds": 0.3,
+      "bytes": 1266,
+      "sha256": "bda45ce00ffe8a8673d63b6e02d745ccc1c7400b5b6cc00277ef4be7e69199a9"
+    },
+    {
+      "name": "uldk_wroclaw",
+      "url": "https://uldk.gugik.gov.pl/?request=GetParcelByXY&xy=362500,362000,2180&result=id,geom_wkt&srid=2180",
+      "at": "2026-12-08T11:53:50+00:00",
+      "status": 200,
+      "contentType": "text/plain; charset=UTF-8",
+      "seconds": 0.5,
+      "bytes": 382,
+      "sha256": "a8ffa64dce0713bd43fcba0abfa95f546daf51ccf70a0ae09a9ff834a2f8ac9d"
+    },
+    {
+      "name": "uldk_gdansk",
+      "url": "https://uldk.gugik.gov.pl/?request=GetParcelByXY&xy=471500,722000,2180&result=id,geom_wkt&srid=2180",
+      "at": "2026-12-08T11:53:51+00:00",
+      "status": 200,
+      "contentType": "text/plain; charset=UTF-8",
+      "seconds": 0.7,
+      "bytes": 212,
+      "sha256": "192d28faede286f84c3ed572c10c08d47101e3fb61e5c33204eec56ffd58872b"
+    },
+    {
+      "name": "uldk_lublin",
+      "url": "https://uldk.gugik.gov.pl/?request=GetParcelByXY&xy=748000,382000,2180&result=id,geom_wkt&srid=2180",
+      "at": "2026-12-08T11:53:51+00:00",
+      "status": 200,
+      "contentType": "text/plain; charset=UTF-8",
+      "seconds": 0.6,
+      "bytes": 552,
+      "sha256": "f0b3c16f4cfcc9946182c36f28fa22691d27d79a0b3768062554929abaaff602"
+    },
+    {
+      "name": "uldk_bialystok",
+      "url": "https://uldk.gugik.gov.pl/?request=GetParcelByXY&xy=775000,593000,2180&result=id,geom_wkt&srid=2180",
+      "at": "2026-12-08T11:53:52+00:00",
+      "status": 200,
+      "contentType": "text/plain; charset=UTF-8",
+      "seconds": 0.3,
+      "bytes": 346,
+      "sha256": "090d07507298d2fba10578de6dc8e3b4905e08237bc7a4a590c5cb2cb2c2efc8"
+    },
+    {
+      "name": "uldk_szczecin",
+      "url": "https://uldk.gugik.gov.pl/?request=GetParcelByXY&xy=210000,626000,2180&result=id,geom_wkt&srid=2180",
+      "at": "2026-12-08T11:53:52+00:00",
+      "status": 200,
+      "contentType": "text/plain; charset=UTF-8",
+      "seconds": 0.4,
+      "bytes": 10659,
+      "sha256": "83dd05c010c24efc47d3cf55bf20a0479b264d74ea32a07cf166f6c961e46ce3"
+    },
+    {
+      "name": "uldk_olsztyn",
+      "url": "https://uldk.gugik.gov.pl/?request=GetParcelByXY&xy=595000,688000,2180&result=id,geom_wkt&srid=2180",
+      "at": "2026-12-08T11:53:53+00:00",
+      "status": 200,
+      "contentType": "text/plain; charset=UTF-8",
+      "seconds": 0.5,
+      "bytes": 346,
+      "sha256": "8b79d7387af66761a334dcee855e80befac426e328da270869b5939a59fd4b4c"
+    },
+    {
+      "name": "uldk_kielce",
+      "url": "https://uldk.gugik.gov.pl/?request=GetParcelByXY&xy=615000,335000,2180&result=id,geom_wkt&srid=2180",
+      "at": "2026-12-08T11:53:53+00:00",
+      "status": 200,
+      "contentType": "text/plain; charset=UTF-8",
+      "seconds": 0.6,
+      "bytes": 578,
+      "sha256": "1b5fbba4b355ebba6b56a10e35797b8b0fde80af645db7e6ad8f7b5c0f7d2b5a"
+    },
+    {
+      "name": "uldk_rzeszow",
+      "url": "https://uldk.gugik.gov.pl/?request=GetParcelByXY&xy=715000,250000,2180&result=id,geom_wkt&srid=2180",
+      "at": "2026-12-08T11:53:54+00:00",
+      "status": 200,
+      "contentType": "text/plain; charset=UTF-8",
+      "seconds": 0.4,
+      "bytes": 452,
+      "sha256": "00c10914bb6cd0557a0a638544c73dcc044ed5000ac8ed0f5fe9677ea82ca8d0"
+    },
+    {
+      "name": "uldk_zielona",
+      "url": "https://uldk.gugik.gov.pl/?request=GetParcelByXY&xy=270000,459000,2180&result=id,geom_wkt&srid=2180",
+      "at": "2026-12-08T11:53:54+00:00",
+      "status": 200,
+      "contentType": "text/plain; charset=UTF-8",
+      "seconds": 0.4,
+      "bytes": 314,
+      "sha256": "c3febedd2fa1e0bc917f734dd3e4c908a8a4b5fe4444b3b88e306c7e2e2c9166"
+    },
+    {
+      "name": "wfs_poznan",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:2180&count=20&filter=%3Cfes:Filter+xmlns:fes%3D%22http:%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E306401_1.0051.AR_46.18%2F5%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3C%2Ffes:Filter%3E",
+      "at": "2026-12-08T11:53:54+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.4,
+      "bytes": 2409,
+      "sha256": "4fedf13e6efe493a392cbd91f0d53ba9a324c0ada096d0251734065a4fa8b1f8"
+    },
+    {
+      "name": "wfs_wroclaw",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:2180&count=20&filter=%3Cfes:Filter+xmlns:fes%3D%22http:%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E026401_1.0001.3967%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3C%2Ffes:Filter%3E",
+      "at": "2026-12-08T11:53:55+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.4,
+      "bytes": 996,
+      "sha256": "6609ae95881f35c00498ef6077d5d49357b3952de3af6deb2a8561013389963e"
+    },
+    {
+      "name": "wfs_gdansk",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:2180&count=20&filter=%3Cfes:Filter+xmlns:fes%3D%22http:%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E226101_1.0037.58%2F6%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3C%2Ffes:Filter%3E",
+      "at": "2026-12-08T11:53:55+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.4,
+      "bytes": 758,
+      "sha256": "2d6467d010ad580f86bb1c291016662698cf42f10903939756d9f8e3531dfe66"
+    },
+    {
+      "name": "wfs_lublin",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:2180&count=20&filter=%3Cfes:Filter+xmlns:fes%3D%22http:%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E066301_1.0036.AR_4.22%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3C%2Ffes:Filter%3E",
+      "at": "2026-12-08T11:53:55+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.4,
+      "bytes": 1264,
+      "sha256": "496dc6acdb486ca1b3133409757ebc484b8641f9dd94488b79afed05f12b7be5"
+    },
+    {
+      "name": "wfs_bialystok",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:2180&count=20&filter=%3Cfes:Filter+xmlns:fes%3D%22http:%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E206101_1.0004.785%2F5%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3C%2Ffes:Filter%3E",
+      "at": "2026-12-08T11:53:56+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.4,
+      "bytes": 955,
+      "sha256": "9b3f549866334249c0a2e25e8ccb0ccb9d9820f9d76db69c2be2267240f61c0e"
+    },
+    {
+      "name": "wfs_szczecin",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:2180&count=20&filter=%3Cfes:Filter+xmlns:fes%3D%22http:%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E326201_1.4001.1%2F62%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3C%2Ffes:Filter%3E",
+      "at": "2026-12-08T11:53:56+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.4,
+      "bytes": 17479,
+      "sha256": "016f4e4b91a9421b78368987c70a9ae610d0a7bbe72bb3cff7b86281a553774d"
+    },
+    {
+      "name": "wfs_olsztyn",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:2180&count=20&filter=%3Cfes:Filter+xmlns:fes%3D%22http:%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E281403_5.0006.3192%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3C%2Ffes:Filter%3E",
+      "at": "2026-12-08T11:53:57+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.3,
+      "bytes": 981,
+      "sha256": "ae61815894fbdff8bf8c4b020722122569882fb31e236df44ac38c46991b4de0"
+    },
+    {
+      "name": "wfs_kielce",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:2180&count=20&filter=%3Cfes:Filter+xmlns:fes%3D%22http:%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E266101_1.0017.435%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3C%2Ffes:Filter%3E",
+      "at": "2026-12-08T11:53:57+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.4,
+      "bytes": 1297,
+      "sha256": "749f1b970ad6faeef7ec4097f2ac7daf251f6b4f6ec9cecedf701ecbd9bf167a"
+    },
+    {
+      "name": "wfs_rzeszow",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:2180&count=20&filter=%3Cfes:Filter+xmlns:fes%3D%22http:%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E181613_2.0008.1588%2F153%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3C%2Ffes:Filter%3E",
+      "at": "2026-12-08T11:53:57+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.4,
+      "bytes": 1040,
+      "sha256": "07b560b9449ae00b597d0db662cf0fdb18e3fedc3528139e95c609d14709e337"
+    },
+    {
+      "name": "wfs_zielona",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:2180&count=20&filter=%3Cfes:Filter+xmlns:fes%3D%22http:%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E080909_2.0006.318%2F4%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3C%2Ffes:Filter%3E",
+      "at": "2026-12-08T11:53:58+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.4,
+      "bytes": 924,
+      "sha256": "e6ca2d8568f0421efa359e1b1a85f8c5a19a2f0f6e6967a1549bdc5cea643862"
+    },
+    {
+      "name": "wfs_five_at_once",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:2180&count=20&filter=%3Cfes:Filter+xmlns:fes%3D%22http:%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes:Or%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E306401_1.0051.AR_46.18%2F5%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E026401_1.0001.3967%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E226101_1.0037.58%2F6%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E066301_1.0036.AR_4.22%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E206101_1.0004.785%2F5%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3C%2Ffes:Or%3E%3C%2Ffes:Filter%3E",
+      "at": "2026-12-08T11:53:58+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.3,
+      "bytes": 5702,
+      "sha256": "71439a58bbf5bc5c9477eb459f2abda6439bf0ad0b9f77366975f6b3900965e1"
+    },
+    {
+      "name": "wfs_missing",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:2180&count=20&filter=%3Cfes:Filter+xmlns:fes%3D%22http:%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3Cfes:PropertyIsEqualTo%3E%3Cfes:ValueReference%3EID_DZIALKI%3C%2Ffes:ValueReference%3E%3Cfes:Literal%3E999999_9.9999.1%3C%2Ffes:Literal%3E%3C%2Ffes:PropertyIsEqualTo%3E%3C%2Ffes:Filter%3E",
+      "at": "2026-12-08T11:53:58+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.3,
+      "bytes": 152,
+      "sha256": "3bec2855b709447d308d52ea3c8ed13f07cc1f1fac8a4c3d804b947c2fd935dd"
+    },
+    {
+      "name": "wfs_bbox2180_EN",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:2180&count=50&bbox=471415,721900,471615,722100,urn:ogc:def:crs:EPSG::2180",
+      "at": "2026-12-08T11:54:19+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.5,
+      "bytes": 10401,
+      "sha256": "00088a60432b23b168045f038ba43e9c3351b77cde477c961add8ae427be9aed"
+    },
+    {
+      "name": "wfs_bbox2180_NE",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&outputFormat=application%2Fjson&srsName=EPSG:2180&count=50&bbox=721900,471415,722100,471615,urn:ogc:def:crs:EPSG::2180",
+      "at": "2026-12-08T11:54:19+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "seconds": 0.4,
+      "bytes": 46745,
+      "sha256": "da031f87571c1aa5ef7e0e23fc1bdcd43901e7c8d491765b399f4208dd3e1818"
+    },
+    {
+      "name": "ortocov_marki_StandardResolution",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&CRS=EPSG:2180&BBOX=498663,644368,498863,644568&WIDTH=200&HEIGHT=200&FORMAT=image%2Fjpeg",
+      "at": "2026-12-08T11:54:20+00:00",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "seconds": 0.7,
+      "bytes": 14296,
+      "sha256": "76297a32d634fbc277e8b7ced24a491f2b6ed9e2310bf04a80b98d31f620dbd8"
+    },
+    {
+      "name": "ortocov_marki_HighResolution",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&CRS=EPSG:2180&BBOX=498663,644368,498863,644568&WIDTH=200&HEIGHT=200&FORMAT=image%2Fjpeg",
+      "at": "2026-12-08T11:54:20+00:00",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "seconds": 0.1,
+      "bytes": 1721,
+      "sha256": "97d87d883989185e19437e9232761bc8b5ed980fb92cd83e7f9ae799054bfbcf"
+    },
+    {
+      "name": "ortocov_rural_podlasie_StandardResolution",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&CRS=EPSG:2180&BBOX=559900,799900,560100,800100&WIDTH=200&HEIGHT=200&FORMAT=image%2Fjpeg",
+      "at": "2026-12-08T11:54:20+00:00",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "seconds": 0.4,
+      "bytes": 5899,
+      "sha256": "2aac4356103d6b9e48f9c97738d58a778f09fbbde462c2a639472e4d7a9a285e"
+    },
+    {
+      "name": "ortocov_rural_podlasie_HighResolution",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&CRS=EPSG:2180&BBOX=559900,799900,560100,800100&WIDTH=200&HEIGHT=200&FORMAT=image%2Fjpeg",
+      "at": "2026-12-08T11:54:21+00:00",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "seconds": 2.4,
+      "bytes": 5899,
+      "sha256": "2aac4356103d6b9e48f9c97738d58a778f09fbbde462c2a639472e4d7a9a285e"
+    },
+    {
+      "name": "ortocov_rural_zachod_StandardResolution",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&CRS=EPSG:2180&BBOX=549900,239900,550100,240100&WIDTH=200&HEIGHT=200&FORMAT=image%2Fjpeg",
+      "at": "2026-12-08T11:54:23+00:00",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "seconds": 10.5,
+      "bytes": 6361,
+      "sha256": "183e171f0cffd37c2b8ace2c2f779608664c6dc8a79fa705c96311dfe0b31c1f"
+    },
+    {
+      "name": "ortocov_rural_zachod_HighResolution",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&CRS=EPSG:2180&BBOX=549900,239900,550100,240100&WIDTH=200&HEIGHT=200&FORMAT=image%2Fjpeg",
+      "at": "2026-12-08T11:54:34+00:00",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "seconds": 3.0,
+      "bytes": 6800,
+      "sha256": "fd137bc1b7d0508ec37b108179c5279560810eac76fda3653cecf9f5fb97578a"
+    },
+    {
+      "name": "ortocov_rural_lubelskie_StandardResolution",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&CRS=EPSG:2180&BBOX=349900,789900,350100,790100&WIDTH=200&HEIGHT=200&FORMAT=image%2Fjpeg",
+      "at": "2026-12-08T11:54:37+00:00",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "seconds": 14.5,
+      "bytes": 6970,
+      "sha256": "d216567292efd7a8cae71000fdb4a3ef6f91e1b38a37f02c31e9606b173d5180"
+    },
+    {
+      "name": "ortocov_rural_lubelskie_HighResolution",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&CRS=EPSG:2180&BBOX=349900,789900,350100,790100&WIDTH=200&HEIGHT=200&FORMAT=image%2Fjpeg",
+      "at": "2026-12-08T11:54:51+00:00",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "seconds": 1.3,
+      "bytes": 1721,
+      "sha256": "97d87d883989185e19437e9232761bc8b5ed980fb92cd83e7f9ae799054bfbcf"
+    },
+    {
+      "name": "ortocov_bieszczady_StandardResolution",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&CRS=EPSG:2180&BBOX=179900,759900,180100,760100&WIDTH=200&HEIGHT=200&FORMAT=image%2Fjpeg",
+      "at": "2026-12-08T11:54:52+00:00",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "seconds": 2.1,
+      "bytes": 17434,
+      "sha256": "236b4937036dbc2101e755e9b82aa48159ed39c536c82132274af2891efd89db"
+    },
+    {
+      "name": "ortocov_bieszczady_HighResolution",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&CRS=EPSG:2180&BBOX=179900,759900,180100,760100&WIDTH=200&HEIGHT=200&FORMAT=image%2Fjpeg",
+      "at": "2026-12-08T11:54:55+00:00",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "seconds": 0.1,
+      "bytes": 1721,
+      "sha256": "97d87d883989185e19437e9232761bc8b5ed980fb92cd83e7f9ae799054bfbcf"
+    },
+    {
+      "name": "prg_address_points",
+      "url": "https://mapy.geoportal.gov.pl/wss/ext/wfs/KrajowaIntegracjaNumeracjiAdresowej?service=WFS&version=2.0.0&request=GetFeature&typeNames=adresyUlice:A07_Punkty_adresowe&count=20&srsName=urn:ogc:def:crs:EPSG::2180&filter=%3Cfes:Filter+xmlns:fes%3D%22http:%2F%2Fwww.opengis.net%2Ffes%2F2.0%22+xmlns:gml%3D%22http:%2F%2Fwww.opengis.net%2Fgml%2F3.2%22%3E%3Cfes:BBOX%3E%3Cfes:ValueReference%3EGEOMETRIA%3C%2Ffes:ValueReference%3E%3Cgml:Envelope+srsName%3D%22urn:ogc:def:crs:EPSG::2180%22%3E%3Cgml:lowerCorner%3E498663+644368%3C%2Fgml:lowerCorner%3E%3Cgml:upperCorner%3E498863+644568%3C%2Fgml:upperCorner%3E%3C%2Fgml:Envelope%3E%3C%2Ffes:BBOX%3E%3C%2Ffes:Filter%3E",
+      "at": "2026-12-08T11:54:55+00:00",
+      "status": 200,
+      "contentType": "application/gml+xml; version=3.2",
+      "seconds": 0.1,
+      "bytes": 24252,
+      "sha256": "ca5247bddc9f6e83f11e9c7093e9c6b6f3250d679e7328893dd5d7d6b2f6972a"
+    },
+    {
+      "name": "uug_dabrowa",
+      "url": "https://services.gugik.gov.pl/uug/?request=GetAddress&address=D%C4%85browa",
+      "at": "2026-12-08T11:54:55+00:00",
+      "status": 200,
+      "contentType": "application/json;",
+      "seconds": 0.3,
+      "bytes": 42364,
+      "sha256": "6311fa9443e5451906ab874a2dcda6158b295d4e182404bc499a1052f5677568"
+    },
+    {
+      "name": "uug_nowawies",
+      "url": "https://services.gugik.gov.pl/uug/?request=GetAddress&address=Nowa+Wie%C5%9B",
+      "at": "2026-12-08T11:54:55+00:00",
+      "status": 200,
+      "contentType": "application/json;",
+      "seconds": 0.3,
+      "bytes": 59038,
+      "sha256": "f8151c7bcdf67b17c37cc9256ae236dfbdb31efc2ef7903cd24b7c7b1c85416e"
+    },
+    {
+      "name": "uug_dabrowa_woj",
+      "url": "https://services.gugik.gov.pl/uug/?request=GetAddress&address=D%C4%85browa,+mazowieckie",
+      "at": "2026-12-08T11:54:55+00:00",
+      "status": 200,
+      "contentType": "application/json;",
+      "seconds": 0.3,
+      "bytes": 87,
+      "sha256": "54758d1d0a74de78497ed0bcdd7896fceffd723ee24bd148de6493dd45bacd47"
+    },
+    {
+      "name": "uug_dabrowa_pow",
+      "url": "https://services.gugik.gov.pl/uug/?request=GetAddress&address=D%C4%85browa+powiat+opolski",
+      "at": "2026-12-08T11:54:56+00:00",
+      "status": 200,
+      "contentType": "application/json;",
+      "seconds": 0.2,
+      "bytes": 85,
+      "sha256": "210d04858c64e39f621358133a7247f195d21458bcd863352b1d3160901c6f87"
+    },
+    {
+      "name": "wcs_describe",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WCS/StandardResolution?SERVICE=WCS&VERSION=2.0.1&REQUEST=DescribeCoverage&COVERAGEID=Orthoimagery_StandardResolution",
+      "at": "2026-12-08T11:55:10+00:00",
+      "status": 200,
+      "contentType": "text/xml; charset=UTF-8",
+      "seconds": 1.7,
+      "bytes": 3466,
+      "sha256": "ea09701910d255dfd4a0e0c5fd35a26238621714209c13884fe73ae13409299d"
+    },
+    {
+      "name": "wcs_get_a",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WCS/StandardResolution?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Orthoimagery_StandardResolution&FORMAT=image/jpeg&SUBSET=y(644368,644568)&SUBSET=x(498663,498863)",
+      "at": "2026-12-08T11:55:12+00:00",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "seconds": 28.1,
+      "bytes": 285519,
+      "sha256": "d43cf83746afc7e76d0e843a2a064134e8406f551d57bc4aaa285f502df7f8df"
+    },
+    {
+      "name": "wcs_get_b",
+      "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WCS/StandardResolution?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Orthoimagery_StandardResolution&FORMAT=image/jpeg&SUBSET=y(498663,498863)&SUBSET=x(644368,644568)",
+      "at": "2026-12-08T11:55:40+00:00",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "seconds": 29.7,
+      "bytes": 490240,
+      "sha256": "c2dbc33b5eae02897928370f6db96f55af111c35e4344262d46efb79ac3da6f8"
+    },
+    {
+      "name": "registry_wfs_bbox",
+      "url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-pog/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=app-pog:StrefaPlanistyczna&count=3&bbox=505900,358900,506100,359100,urn:ogc:def:crs:EPSG::2180",
+      "at": "2026-12-08T11:56:10+00:00",
+      "status": 200,
+      "contentType": "application/gml+xml; version=3.2",
+      "seconds": 0.2,
+      "bytes": 12544,
+      "sha256": "8eef72d0e07c651b449c34a4a40e561ceb186628fa7a3d39c733c3c6f327b3dc"
+    }
+  ]
+}

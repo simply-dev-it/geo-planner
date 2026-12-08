@@ -41,9 +41,7 @@ interface Parcel {
   );
 }
 interface Callbacks {
-  onPoint(point: Point): void;
-  onParcelToggle?(id: string): void;
-  /** A project or neighbouring parcel was chosen on a read-only project map. */
+  /** A drawn parcel was clicked: outline, suggestion or chosen parcel. Nothing is changed. */
   onParcelChosen?(id: string): void;
   onViewportChanged?(bounds: Bounds): void;
   onRenderComplete?(): void;
@@ -298,15 +296,6 @@ export class AoiMapAdapter {
       this.map.on('click', (event) => {
         if (this.suppressClick) {
           this.suppressClick = false;
-        } else if (!this.drawing && this.editingEnabled) {
-          const selected = this.parcels
-            .getFeatures()
-            .find((f) => f.getGeometry()?.intersectsCoordinate(event.coordinate));
-          if (selected && this.callbacks.onParcelToggle) {
-            this.callbacks.onParcelToggle(String(selected.getId()));
-            return;
-          }
-          this.callbacks.onPoint([event.coordinate[0], event.coordinate[1]]);
         } else if (!this.drawing) {
           this.chooseParcel(event.coordinate);
         }
@@ -471,6 +460,7 @@ export class AoiMapAdapter {
       this.selectedId === null
         ? null
         : (this.parcels.getFeatureById(this.selectedId) ??
+          this.suggestions.getFeatureById(this.selectedId) ??
           this.contextParcels.getFeatureById(this.selectedId));
     if (!(feature instanceof Feature)) return;
     const emphasised = feature.clone();
@@ -484,6 +474,7 @@ export class AoiMapAdapter {
     const parcel =
       (this.parcelLayer.getVisible() ? this.featureAt(this.parcels, coordinate) : null) ??
       this.featureAt(this.emphasis, coordinate) ??
+      this.featureAt(this.suggestions, coordinate) ??
       this.featureAt(this.contextParcels, coordinate);
     if (parcel !== null) this.callbacks.onParcelChosen?.(parcel);
   }
@@ -500,6 +491,7 @@ export class AoiMapAdapter {
     const features = this.parcelFeatures(parcels);
     this.suggestions.clear();
     this.suggestions.addFeatures(features);
+    this.drawEmphasis();
   }
 
   private parcelFeatures(parcels: Parcel[]) {
@@ -527,8 +519,15 @@ export class AoiMapAdapter {
     });
   }
 
-  fitExtent(bounds: Bounds): void {
-    this.map.getView().fit(bounds, { padding: [40, 40, 40, 40], maxZoom: 18 });
+  /** `maxSideMetres` keeps a wide target close enough for parcel outlines to load. */
+  fitExtent(bounds: Bounds, maxSideMetres?: number): void {
+    const view = this.map.getView();
+    view.fit(bounds, { padding: [40, 40, 40, 40], maxZoom: 18 });
+    const size = this.map.getSize();
+    const resolution = view.getResolution();
+    if (!maxSideMetres || !size || !resolution) return;
+    const limit = maxSideMetres / Math.max(size[0]!, size[1]!);
+    if (resolution > limit) view.setResolution(limit);
   }
 
   /**

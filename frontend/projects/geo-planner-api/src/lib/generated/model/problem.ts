@@ -32,6 +32,7 @@ export enum ProblemErrorCodeEnum {
     PreviewChanged = 'PREVIEW_CHANGED',
     IdempotencyConflict = 'IDEMPOTENCY_CONFLICT',
     MapLayerNotFound = 'MAP_LAYER_NOT_FOUND',
+    LayerNotDrawable = 'LAYER_NOT_DRAWABLE',
     InvalidTileCoordinate = 'INVALID_TILE_COORDINATE',
     SearchUnavailable = 'SEARCH_UNAVAILABLE',
     ProviderResponseInvalid = 'PROVIDER_RESPONSE_INVALID',
