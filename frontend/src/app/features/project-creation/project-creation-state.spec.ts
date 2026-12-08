@@ -275,7 +275,7 @@ describe('ProjectCreationState', () => {
     expect(state.locatedParcel()?.id).toBe(parcel.id);
     expect(state.selectedCount()).toBe(0);
     state.addLocated();
-    state.pickParcel(parcel.id);
+    state.toggleParcel(parcel.id);
     state.setBounds([100000, 200000, 100400, 200300]);
     expect(state.selectedCount()).toBe(0);
     expect(state.bounds()).toBeNull();
@@ -367,26 +367,18 @@ describe('ProjectCreationState', () => {
     }));
     await showOutlines(parcels);
     for (const { id } of parcels) {
-      state.pickParcel(id);
-      state.addPicked();
+      state.toggleParcel(id);
     }
     expect(state.selectedCount()).toBe(10);
     expect(state.error()).toBe('Możesz wybrać najwyżej 10 działek.');
   });
-  it('points out a clicked outline and changes the project only on request', async () => {
+  it('adds a clicked outline and removes it on the next click without a lookup', async () => {
     state.startMapSelection();
     await showOutlines([parcel]);
-    state.pickParcel(parcel.id);
-    expect(state.picked()?.id).toBe(parcel.id);
-    expect(state.selectedCount()).toBe(0);
-    state.addPicked();
-    expect(state.selectedCount()).toBe(1);
-    expect(state.picked()).toBeNull();
-    state.pickParcel(parcel.id);
-    expect(state.pickedSelected()).toBe(true);
-    expect(state.selectedCount()).toBe(1);
-    state.remove(parcel.id);
-    expect(state.selectedCount()).toBe(0);
+    for (const count of [1, 0, 1]) {
+      state.toggleParcel(parcel.id);
+      expect(state.selectedCount()).toBe(count);
+    }
     http.expectNone('/api/v1/parcels/resolve');
   });
   it('opens the first gate only after a chosen place, selected parcel or valid area', async () => {
@@ -408,7 +400,7 @@ describe('ProjectCreationState', () => {
     expect(state.canPreview()).toBe(false);
   });
   it('allows an explicit map-only entry but rejects subject and area commands during lookup', () => {
-    state.pickParcel(parcel.id);
+    state.toggleParcel(parcel.id);
     state.setBounds([100000, 200000, 100400, 200300]);
     state.setBuffer(200);
     http.expectNone('/api/v1/parcels/resolve');
@@ -506,7 +498,7 @@ describe('ProjectCreationState', () => {
       selection = state.selected();
     state.remove(parcel.id);
     state.choose(parcel.id);
-    state.pickParcel(parcel.id);
+    state.toggleParcel(parcel.id);
     state.addSuggestion(parcel.id);
     state.setBounds([0, 0, 100, 100]);
     state.resize(50);

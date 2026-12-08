@@ -145,12 +145,6 @@ export class ProjectCreationState {
       : this._selected().length,
   );
   readonly selectionSummary = computed(() => parcelCountLabel(this.selectedCount()));
-  private readonly _picked = signal<ResolvedParcel | null>(null);
-  /** The parcel clicked on the map while selecting; clicking never changes the project. */
-  readonly picked = computed(() => (this._step() === 1 ? this._picked() : null));
-  readonly pickedSelected = computed(() =>
-    this._selected().some((p) => p.id === this._picked()?.id),
-  );
   readonly suggested = computed(() => {
     const ids = new Set(this._selected().map((p) => p.id));
     return (this._discovery()?.candidates ?? []).filter((p) => !ids.has(p.id));
@@ -498,19 +492,18 @@ export class ProjectCreationState {
     const parcel = this._locatedParcel();
     if (parcel && this.canEditArea()) this.add(parcel);
   }
-  /** Points out a parcel already drawn on the map, so no lookup is needed. */
-  pickParcel(id: string) {
+  /** A click on a drawn parcel adds it, or removes it when already selected. */
+  toggleParcel(id: string) {
     if (!this.canEditArea()) return;
+    if (this._selected().some((p) => p.id === id)) {
+      this.remove(id);
+      return;
+    }
     const parcel = [
-      ...this._selected(),
       ...(this._discovery()?.candidates ?? []),
       ...this._contextParcels(),
       this._locatedParcel(),
     ].find((p) => p?.id === id);
-    if (parcel) this._picked.set(parcel);
-  }
-  addPicked() {
-    const parcel = this._picked();
     if (parcel) this.add(parcel);
   }
   private locate(parcelId: string) {
@@ -541,14 +534,12 @@ export class ProjectCreationState {
       return;
     }
     this._selected.update((rows) => [...rows, parcel]);
-    if (this._picked()?.id === parcel.id) this._picked.set(null);
     this.invalidate();
   }
 
   remove(id: string) {
     if (!this.canEditArea()) return;
     this._selected.update((p) => p.filter((x) => x.id !== id));
-    if (this._picked()?.id === id) this._picked.set(null);
     this.invalidate();
   }
   private invalidate() {

@@ -42,10 +42,9 @@ selection is optional and its source geometry remains distinct from the area.
   longer side; the same limit bounds short-number search. Parcel lists show 10
   rows per page and say how many there are (owner decision, 2026-12-08); page
   buttons reach the rest without a pointer.
-- Clicking a drawn parcel outline only points it out: it is highlighted on the map
-  and in the lists, with its number and an explicit add or remove action. Clicking
-  never changes the selection and never looks up a point where no outline is drawn
-  (owner decision, 2026-12-08).
+- In stage 2, clicking a drawn parcel adds it; clicking a selected parcel removes
+  it. A point where no outline is drawn is never looked up (owner decision,
+  2026-12-09).
 - Search accepts human parcel numbers including fractions such as `101/1`
   with locality/precinct context, offers explicit ambiguous matches, and retains
   stable full identity internally. Users may still paste a full identifier.
@@ -124,7 +123,7 @@ selection is optional and its source geometry remains distinct from the area.
 - The map can be navigated without a query; searches distinguish candidate kinds
   and show ambiguity instead of selecting an arbitrary result.
 - A project with no selected parcel subjects and projects with selected parcels can both be
-  previewed; clicking an outline points out that parcel without selecting it.
+  previewed.
   Area-only review is explicitly labelled; missing source coverage is not treated
   as proof that the ground has no parcels and does not force a parcel subject.
 - A rectangle containing or partially intersecting a parcel proposes it without

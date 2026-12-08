@@ -170,8 +170,8 @@ An independent debounced/cancellable viewport stream reuses bounded parcel
 intersection reads for faint outlines in the map stages (maximum 1 km and
 2000 features). It never mutates selected subjects, discovery suggestions or the
 working area. Coverage/failure states remain visible; larger views ask for zoom.
-A map click only points out an outline by source identity; selection changes
-through explicit buttons and survives rectangle edits.
+A map click adds or removes an outlined parcel by source identity; the selection
+survives rectangle edits.
 Selecting a parcel never creates or fits the rectangle; that requires drawing,
 the keyboard-operable insert action (a square of at most 500 m centred in the
 current view, then resized with the area controls) or the fit-to-parcels action. A chosen lookup result or explicit map-only entry gates the first continuation. Restored queries alone carry no such intent. Area validity is derived once for continuation

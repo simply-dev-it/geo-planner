@@ -41,7 +41,7 @@ interface Parcel {
   );
 }
 interface Callbacks {
-  /** A drawn parcel was clicked: outline, suggestion or chosen parcel. Nothing is changed. */
+  /** A drawn parcel was clicked: outline, suggestion or chosen parcel. */
   onParcelChosen?(id: string): void;
   onViewportChanged?(bounds: Bounds): void;
   onRenderComplete?(): void;
@@ -460,7 +460,6 @@ export class AoiMapAdapter {
       this.selectedId === null
         ? null
         : (this.parcels.getFeatureById(this.selectedId) ??
-          this.suggestions.getFeatureById(this.selectedId) ??
           this.contextParcels.getFeatureById(this.selectedId));
     if (!(feature instanceof Feature)) return;
     const emphasised = feature.clone();
@@ -491,7 +490,6 @@ export class AoiMapAdapter {
     const features = this.parcelFeatures(parcels);
     this.suggestions.clear();
     this.suggestions.addFeatures(features);
-    this.drawEmphasis();
   }
 
   private parcelFeatures(parcels: Parcel[]) {

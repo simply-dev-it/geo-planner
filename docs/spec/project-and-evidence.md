@@ -131,8 +131,8 @@ so the user can select subjects, draw or explicitly fit parcels. Dimensions are
 read-only on the map. The source geometry of selected parcels remains separate.
 Area discovery proposes positive-area intersections for explicit addition;
 boundary-only contact is excluded. Existing selected subjects survive edits.
-Clicking a parcel outline only points it out, with its number and an add or
-remove button; it never changes the selection. Up to 10 parcels can be selected.
+Clicking a parcel outline adds that parcel; clicking a selected parcel removes
+it. Up to 10 parcels can be selected.
 Parcel lists show 10 rows per page, say how many there are and have buttons for
 the other pages.
 Loading, unavailable, truncated, empty and failed discovery remain distinguishable.

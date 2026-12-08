@@ -44,7 +44,6 @@ export class ProjectCreationPage implements AfterViewInit, OnDestroy {
       if (located && this.state.canAddLocated()) suggestions.set(located.id, located);
       this.adapter()?.setSuggestedParcels(this.state.step() < 2 ? [...suggestions.values()] : []);
     });
-    effect(() => this.adapter()?.setSelectedParcel(this.state.picked()?.id ?? null));
     effect(() => {
       const b = this.state.bounds();
       this.adapter()?.setExtent(b ? [...b] : null);
@@ -61,7 +60,7 @@ export class ProjectCreationPage implements AfterViewInit, OnDestroy {
     this.adapter.set(
       new AoiMapAdapter(this.host().nativeElement, this.state.tileUrl(), {
         onViewportChanged: (b) => this.state.viewportChanged(b),
-        onParcelChosen: (id) => this.state.pickParcel(id),
+        onParcelChosen: (id) => this.state.toggleParcel(id),
         onExtentChanged: (b) => {
           this.drawing.set(false);
           this.state.setBounds(b);

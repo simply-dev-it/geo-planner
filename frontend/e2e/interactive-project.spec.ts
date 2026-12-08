@@ -197,16 +197,10 @@ test('full identifier locates the parcel and only stage two can add, toggle or d
     .getByRole('button', { name: 'Dodaj znalezioną działkę do projektu', exact: true })
     .click();
   await expect(page.getByRole('list', { name: 'Wybrane działki' })).toContainText('101/1');
-  // Clicking a parcel only points it out; the project changes through the buttons.
-  await map.click({ position: { x: b.width / 2, y: b.height / 2 } });
-  await expect(page.getByRole('list', { name: 'Wybrane działki' })).toContainText('101/1');
-  await page.getByRole('button', { name: 'Usuń wskazaną działkę z projektu', exact: true }).click();
-  await expect(page.getByRole('list', { name: 'Wybrane działki' })).toHaveCount(0);
+  // A click on a selected parcel removes it; the next one adds it back.
   await map.click({ position: { x: b.width / 2, y: b.height / 2 } });
   await expect(page.getByRole('list', { name: 'Wybrane działki' })).toHaveCount(0);
-  await page
-    .getByRole('button', { name: 'Dodaj wskazaną działkę do projektu', exact: true })
-    .click();
+  await map.click({ position: { x: b.width / 2, y: b.height / 2 } });
   await expect(page.getByRole('list', { name: 'Wybrane działki' })).toContainText('101/1');
 });
 test('upstream locality changes invalidate street and house context without guessing input type', async ({
