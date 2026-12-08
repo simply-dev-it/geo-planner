@@ -279,7 +279,7 @@ paths:
         Read-only discovery; never changes the project's selected subjects.
         Used independently for viewport outlines and working-area suggestions.
         Return parcels with positive-area intersection, excluding boundary-only
-        contact, in stable identifier order. Return at most 100 candidates.
+        contact, in stable identifier order. Return at most 2000 candidates.
         Complete refers only to declared source coverage; an empty complete
         result never proves that no parcels exist outside that coverage.
         Truncated results are explicit and must not be labelled exhaustive.

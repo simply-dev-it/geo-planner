@@ -133,7 +133,8 @@ Area discovery proposes positive-area intersections for explicit addition;
 boundary-only contact is excluded. Existing selected subjects survive edits.
 Clicking a parcel outline only points it out, with its number and an add or
 remove button; it never changes the selection. Up to 10 parcels can be selected.
-The suggestion list shows at most 100 rows and says how many there are.
+The suggestion list shows 100 rows at a time, says how many there are and has
+buttons for the other pages.
 Loading, unavailable, truncated, empty and failed discovery remain distinguishable.
 A separate faint outline layer loads parcel geometries for a settled viewport
 up to 1 km on the longer side, bounded to 2000 records, from stage 2 on. Wider

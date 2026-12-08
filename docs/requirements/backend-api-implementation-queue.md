@@ -34,7 +34,7 @@ authoritative for paths and payloads.
 | Parcels in one outline response (safety cap) | **2000** |
 | Search results per page | **5** |
 
-The screen lists at most 100 suggestions; that is frontend only.
+The screen lists suggestions 100 at a time; that is frontend only.
 
 ## Rules For Every Endpoint
 
@@ -294,8 +294,9 @@ One function for operations 1, 2, 5 and 6.
   `outside_limits`).
 - `parcelSubjectExtent`: envelope of all parcels; over 1 km:
   `PARCEL_SUBJECT_EXCEEDED`.
-- Warning `PARCEL_OUTSIDE_WORKING_EXTENT` (no overlap), else
-  `PARCEL_PARTLY_OUTSIDE_WORKING_EXTENT`.
+- Warnings, per parcel: no overlap with the rectangle:
+  `PARCEL_OUTSIDE_WORKING_EXTENT`; overlaps but sticks out:
+  `PARCEL_PARTLY_OUTSIDE_WORKING_EXTENT`; fully inside: none.
 - Save `project_parcel`: input ID, ID, number, context label, geometry, source,
   source date.
 
