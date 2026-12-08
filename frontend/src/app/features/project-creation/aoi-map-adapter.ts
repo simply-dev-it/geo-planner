@@ -526,7 +526,7 @@ export class AoiMapAdapter {
     const size = this.map.getSize();
     const resolution = view.getResolution();
     if (!maxSideMetres || !size || !resolution) return;
-    const limit = maxSideMetres / Math.max(size[0]!, size[1]!);
+    const limit = maxSideMetres / Math.max(...size);
     if (resolution > limit) view.setResolution(limit);
   }
 

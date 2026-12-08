@@ -38,13 +38,13 @@ The screen lists suggestions 100 at a time; that is frontend only.
 
 ## Rules For Every Endpoint
 
-**Requests**
+### Requests
 
 - Base path `/api/v1`.
 - Reject unknown body fields and unknown or repeated query parameters.
 - Coordinates: EPSG:2180, `[minE, minN, maxE, maxN]`.
 
-**Responses**
+### Responses
 
 - Echo `X-Correlation-Id` or generate one.
 - Errors: `application/problem+json`, `Problem` schema. Replace the current
@@ -52,7 +52,7 @@ The screen lists suggestions 100 at a time; that is frontend only.
 - The client gives up after 15 s. A save answered with 5xx counts as "outcome
   unknown".
 
-**Public services**
+### Public services
 
 - Public-authority only; no local copy of cities, streets or parcels.
 - Configured URLs only; never follow a URL from a response.

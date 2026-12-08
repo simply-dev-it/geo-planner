@@ -57,14 +57,14 @@ Evidence: [integration research](../research/current-public-integrations.md),
 
 ## Search Traps
 
-**UUG**
+### UUG
 
 - A word like `Lipowa` can return localities; never relabel them as streets.
 - `Słoneczna 1` also returns `Słonecznikowa 1`: match SIMC, ULIC and number.
 - `found objects: 15` with `results: null` means no match.
 - No region filter or paging: filter the whole answer, then take five.
 
-**PRG streets WFS**
+### PRG streets WFS
 
 - Property names without namespace prefix; GML 3.2 only (JSON answers 400).
 - Parse `LineString` and `MultiCurve`.
