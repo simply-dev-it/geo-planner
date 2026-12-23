@@ -24,15 +24,19 @@
 
 `ANALYSIS-001` requires, per polygon sketch, the area and percentage overlap
 with planning zones, OUZ, and vector EGiB land classes, plus uncovered area,
-all in EPSG:2180 (metres, so areas come out in m²). Input sets are bounded by
-the accepted parcel limits, so one calculation involves a small number of
-polygons.
+all in EPSG:2180 (metres, so areas come out in m²). The accepted limits cap
+the project at 10 selected parcels and a 1 × 1 km rectangle
+([Backend API Implementation Queue](../requirements/backend-api-implementation-queue.md#limits)).
+They do not cap the number or vertex count of planning-zone and land-class
+polygons. The size of one calculation is therefore unverified.
 
-Sketches are authoritative backend state in PostgreSQL through
-`RuntimeStateStore`. Planning and cadastral source geometries are currently
-acquired per project and kept as artifacts, not as queryable database rows.
-Storing a sketch does not require PostGIS; a plain column holding the geometry
-is sufficient.
+In the accepted target design, sketches are authoritative backend state in
+PostgreSQL through `RuntimeStateStore`, and large acquired data is kept as
+artifacts outside database columns. The
+[target architecture](../architecture/target-product.md) records project
+storage and acquisition adapters as unimplemented. Whether acquired planning
+and EGiB geometries become queryable database rows is open. Storing a sketch
+does not require PostGIS; a plain column holding the geometry is sufficient.
 PostGIS matters only when the database must evaluate geometry.
 
 ## Alternatives Considered
