@@ -241,6 +241,17 @@ and dependency boundaries are demonstrated. Spring Security, PostGIS, a broker,
 or separate workers require an accepted capability, operational owner, and
 verification strategy.
 
+PostGIS is the leading candidate for `ANALYSIS-001`
+([Spatial Analysis](../requirements/spatial-analysis.md)): the owner requires
+every sketch to report area and percentage overlap with planning zones, OUZ,
+and EGiB land classes, plus uncovered area. This is a justified spatial query,
+not a general adoption. It is not yet accepted. Acceptance needs a comparison
+with in-process JTS, an operational owner, a verification strategy covering
+CRS EPSG:2180, geometry validity, and tolerance, and confirmation that the
+chosen hosted PostgreSQL supports the extension. The decision precedes the
+first schema migration for sketches, which decides how sketch geometry is
+stored. Parcel selection limits do not depend on it.
+
 PostgreSQL state and filesystem or object artifacts remain adapters behind
 deployment-neutral `RuntimeStateStore` and `ArtifactStore` ports. Domain and
 application services never branch on a provider or expose paths and bucket keys

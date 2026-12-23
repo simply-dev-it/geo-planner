@@ -66,3 +66,10 @@ EGiB snapshot: RIIIb — 220 m² (17.7%); RIVb — 1,020 m² (82.3%)
 - Select a lawful vector EGiB source with required attributes and currency.
 - Set numeric tolerance and minimum sliver area.
 - Decide whether point/line analysis belongs in this requirement.
+- Select the calculation engine. The owner expects sketch-versus-source
+  overlap to be computed by the backend for every sketch, so PostGIS is the
+  leading candidate against in-process JTS. Settle it before the first schema
+  migration for sketches, because the sketch geometry column type
+  (`geometry` versus a plain column) depends on it. See
+  [Backend Technology Decision](../architecture/target-product.md#backend-technology-decision)
+  and [Sketch Overlap Calculation Engine](../research/sketch-overlap-calculation-engine.md).
